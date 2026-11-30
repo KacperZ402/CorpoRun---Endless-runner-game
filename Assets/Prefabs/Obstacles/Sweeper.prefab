@@ -56,6 +56,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 11
       objectReference: {fileID: 0}
+    - target: {fileID: 8417361359673230750, guid: f213e9fce550c424cbe45ef9fe045456, type: 3}
+      propertyPath: m_SkinnedMotionVectors
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: -516098083770646512, guid: f213e9fce550c424cbe45ef9fe045456, type: 3}

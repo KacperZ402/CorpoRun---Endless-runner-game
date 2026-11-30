@@ -11,7 +11,7 @@ public class EndPointTrigger : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (triggered || !other.CompareTag("Player")) return;
-        ExecuteTrigger();
+        SpawnWorkQueue.Enqueue(this, ExecuteTrigger);
     }
     public void TriggerManually()
     {

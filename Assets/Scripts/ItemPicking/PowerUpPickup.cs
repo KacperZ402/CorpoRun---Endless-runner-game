@@ -4,7 +4,6 @@ using UnityEngine;
 public class PowerUpPickup : PickupItem
 {
     [SerializeField] private PowerUpType type = PowerUpType.Magnet;
-    [SerializeField] private float duration = 10f;
 
     protected override void OnCollect(GameObject player)
     {

@@ -138,8 +138,8 @@ public class GameHUD : MonoBehaviour
         bool firstDeath = !runCounted;
         runCounted = true;
 
-        if (GetCurrentDistance() > GameSaver.Instance.Data.highScore) 
-        { 
+        if (GetCurrentDistance() > GameSaver.Instance.Data.highScore)
+        {
             newBest.enabled = true;
         }
         else
