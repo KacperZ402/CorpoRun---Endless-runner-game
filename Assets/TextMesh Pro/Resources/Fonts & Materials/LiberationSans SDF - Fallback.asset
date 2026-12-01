@@ -112,9 +112,9 @@ Material:
     - _Parallax: 0.02
     - _PerspectiveFilter: 0.875
     - _Reflectivity: 10
-    - _ScaleRatioA: 0.90909094
+    - _ScaleRatioA: 0.9
     - _ScaleRatioB: 0.73125
-    - _ScaleRatioC: 0.7386364
+    - _ScaleRatioC: 0.73125
     - _ScaleX: 1
     - _ScaleY: 1
     - _ShaderFlags: 0
@@ -212,6 +212,21 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
+  - m_Index: 260
+    m_Metrics:
+      m_Width: 19
+      m_Height: 62
+      m_HorizontalBearingX: 0
+      m_HorizontalBearingY: 62
+      m_HorizontalAdvance: 19
+    m_GlyphRect:
+      m_X: 10
+      m_Y: 257
+      m_Width: 19
+      m_Height: 62
+    m_Scale: 1
+    m_AtlasIndex: 0
+    m_ClassDefinitionType: 0
   - m_Index: 262
     m_Metrics:
       m_Width: 38
@@ -242,25 +257,14 @@ MonoBehaviour:
     m_Scale: 1
     m_AtlasIndex: 0
     m_ClassDefinitionType: 0
-  - m_Index: 260
-    m_Metrics:
-      m_Width: 19
-      m_Height: 62
-      m_HorizontalBearingX: 0
-      m_HorizontalBearingY: 62
-      m_HorizontalAdvance: 19
-    m_GlyphRect:
-      m_X: 10
-      m_Y: 257
-      m_Width: 19
-      m_Height: 62
-    m_Scale: 1
-    m_AtlasIndex: 0
-    m_ClassDefinitionType: 0
   m_CharacterTable:
   - m_ElementType: 1
     m_Unicode: 281
     m_GlyphIndex: 219
+    m_Scale: 1
+  - m_ElementType: 1
+    m_Unicode: 322
+    m_GlyphIndex: 260
     m_Scale: 1
   - m_ElementType: 1
     m_Unicode: 324
@@ -269,10 +273,6 @@ MonoBehaviour:
   - m_ElementType: 1
     m_Unicode: 380
     m_GlyphIndex: 318
-    m_Scale: 1
-  - m_ElementType: 1
-    m_Unicode: 322
-    m_GlyphIndex: 260
     m_Scale: 1
   m_AtlasTextures:
   - {fileID: 28268798066460806}

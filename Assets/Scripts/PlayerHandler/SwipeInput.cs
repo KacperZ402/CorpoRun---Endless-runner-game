@@ -10,6 +10,10 @@ public class SwipeInput : MonoBehaviour
     [Tooltip("Minimalna długość swipe'a jako część krótszego boku ekranu (0.06 = 6%)")]
     [SerializeField, Range(0.01f, 0.3f)] private float minSwipeDistance = 0.06f;
 
+    [Header("Zakres czułości (z opcji)")]
+    [SerializeField] private float distanceAtLowSensitivity = 0.10f;  // czułość 0
+    [SerializeField] private float distanceAtHighSensitivity = 0.02f; // czułość 1
+
     [Tooltip("Kilka swipe'ów bez odrywania palca (np. dwa pasy jednym ruchem)")]
     [SerializeField] private bool multipleSwipesPerTouch = false;
 
@@ -32,6 +36,23 @@ public class SwipeInput : MonoBehaviour
 
         if (player == null)
             Debug.LogError("[SwipeInput] Przypisz PlayerMovement w Inspectorze.", this);
+    }
+
+    private void OnEnable()
+    {
+        GameSettings.OnChanged += ApplySettings;
+        ApplySettings();
+    }
+
+    private void OnDisable()
+    {
+        GameSettings.OnChanged -= ApplySettings;
+    }
+
+    private void ApplySettings()
+    {
+        minSwipeDistance = Mathf.Lerp(distanceAtLowSensitivity, distanceAtHighSensitivity, GameSettings.SwipeSensitivity);
+        multipleSwipesPerTouch = GameSettings.MultiSwipe;
     }
 
     private void Update()
