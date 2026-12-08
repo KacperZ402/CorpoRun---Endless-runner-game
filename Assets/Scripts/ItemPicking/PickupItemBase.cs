@@ -13,8 +13,6 @@ public abstract class PickupItem : MonoBehaviour
     [Header("Animacja Podniesienia")]
     [SerializeField] private float collectDuration = 0.25f;
     [SerializeField] private float flyUpDistance = 1.5f;
-    [SerializeField] private AudioClip collectSound;
-    [SerializeField][Range(0f, 1f)] private float soundVolume = 0.8f;
 
     [Header("Magnes")]
     [Tooltip("Czy magnes przyciąga ten przedmiot (zaznacz na monetach)")]
@@ -139,8 +137,7 @@ public abstract class PickupItem : MonoBehaviour
         if (itemCollider != null)
             itemCollider.enabled = false;
 
-        if (collectSound != null && GameHUD.Instance != null)
-            GameHUD.Instance.PlaySound(collectSound, soundVolume);
+        AudioManager.Play(CollectSound);
 
         OnCollect(collector);
         StartCoroutine(CollectAnimationRoutine());
@@ -170,6 +167,9 @@ public abstract class PickupItem : MonoBehaviour
     }
 
     protected abstract void OnCollect(GameObject player);
+
+    // Dźwięk zebrania – odtwarza go AudioManager
+    protected abstract SoundType CollectSound { get; }
 
     protected virtual void CollectAndDispose()
     {

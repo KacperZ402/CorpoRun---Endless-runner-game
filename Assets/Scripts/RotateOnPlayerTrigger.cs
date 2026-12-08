@@ -11,6 +11,9 @@ public class RotateOnPlayerTrigger : MonoBehaviour
     [Header("Rotation")]
     [SerializeField] private float yDegrees = -90f;
 
+    [Header("Sound")]
+    [SerializeField] private bool playDoorBustSound = true; // drzwi DoorOpenable
+
     private bool triggered;
 
     private void Reset()
@@ -28,6 +31,9 @@ public class RotateOnPlayerTrigger : MonoBehaviour
             return;
 
         transform.Rotate(0f, yDegrees, 0f, Space.Self);
+
+        if (playDoorBustSound)
+            AudioManager.Play(SoundType.DoorBust);
 
         if (oneTimeOnly)
             triggered = true;

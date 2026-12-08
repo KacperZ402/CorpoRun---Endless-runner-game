@@ -28,12 +28,14 @@ public class PlayerLife : MonoBehaviour
     private Animator animator;
     private Rigidbody[] ragdollBones;
     private float lastZPosition;
+    private int obstacleLayer;
 
     private void Awake()
     {
         movement = GetComponent<PlayerMovement>();
         invincibility = GetComponent<PlayerInvincibility>();
         animator = GetComponentInChildren<Animator>();
+        obstacleLayer = LayerMask.NameToLayer("Obstacle");
 
         if (mainRb == null) mainRb = GetComponent<Rigidbody>();
         if (mainCollider == null) mainCollider = GetComponent<Collider>();
@@ -54,10 +56,23 @@ public class PlayerLife : MonoBehaviour
         lastZPosition = mainRb.position.z;
     }
 
+    // Dźwięk uderzenia: materiał z BreakableObstacle, reszta warstwy Obstacle (np. OBstacleWall przy drzwiach) to ściana
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (IsDead || collision.collider.gameObject.layer != obstacleLayer) return;
+
+        // wskoczenie na przeszkodę (kontakt od dołu) to nie uderzenie – tu gra dźwięk lądowania
+        if (collision.contactCount > 0 && collision.GetContact(0).normal.y > 0.5f) return;
+
+        BreakableObstacle obstacle = collision.collider.GetComponentInParent<BreakableObstacle>();
+        AudioManager.Play(obstacle != null ? obstacle.HitSound : SoundType.HitWall);
+    }
+
     public void Die()
     {
         if (IsDead || invincibility.IsActive) return;
         IsDead = true;
+        AudioManager.Play(SoundType.GameOver);
 
         // Wyłączenie skryptu ruchu = koniec inputu i FixedUpdate ruchu
         movement.enabled = false;
@@ -114,6 +129,7 @@ public class PlayerLife : MonoBehaviour
         lastZPosition = revivePosition.z;
         invincibility.Activate(invincibilityDuration);
 
+        AudioManager.Play(SoundType.Revive);
         OnRevived?.Invoke();
     }
 }

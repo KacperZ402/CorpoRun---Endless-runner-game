@@ -2,7 +2,6 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
-[RequireComponent(typeof(AudioSource))]
 public class GameHUD : MonoBehaviour
 {
     public static GameHUD Instance { get; private set; }
@@ -18,8 +17,6 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private float distanceDivider = 5f;
 
     [SerializeField] private Image newBest;
-
-    private AudioSource audioSource;
 
     private int sessionCoins = 0;
     private int coinsAlreadySaved = 0; // chroni przed podwójnym dodaniem monet po Revive()
@@ -39,10 +36,6 @@ public class GameHUD : MonoBehaviour
             return;
         }
         Instance = this;
-
-        // Pobieramy AudioSource raz na starcie (do odtwarzania dźwięków znajdźiek bez alokacji)
-        audioSource = GetComponent<AudioSource>();
-        audioSource.playOnAwake = false;
     }
 
     private void Start()
@@ -112,15 +105,6 @@ public class GameHUD : MonoBehaviour
     {
         if (coinsText != null)
             coinsText.SetText("{0}", sessionCoins);
-    }
-
-    // Metoda wywoływana przez PickupItem zamiast kosztownego PlayClipAtPoint
-    public void PlaySound(AudioClip clip, float volume = 1f)
-    {
-        if (audioSource != null && clip != null)
-        {
-            audioSource.PlayOneShot(clip, volume);
-        }
     }
 
     // Wywołaj tę metodę w TriggerDeath() w PlayerMovement

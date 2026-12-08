@@ -46,6 +46,11 @@ public class PlayerMovement : MonoBehaviour
 
     private float jumpBufferCounter;
 
+    [Header("Dźwięk")]
+    [Tooltip("Ile sekund w powietrzu, żeby lądowanie zagrało dźwięk (krótkie przerwy, np. między kafelkami podłogi, są pomijane)")]
+    [SerializeField] private float minAirTimeForLandSound = 0.2f;
+    private float airTime;
+
     [Header("Slide")]
     public float slideDuration = 0.5f;
     [Range(0.1f, 1f)] public float slideColliderYMultiplier = 0.45f;
@@ -210,6 +215,18 @@ public class PlayerMovement : MonoBehaviour
                 }
             }
 
+        // dźwięk lądowania – tylko po prawdziwym locie
+        if (isGrounded)
+        {
+            if (airTime >= minAirTimeForLandSound)
+                AudioManager.Play(SoundType.Land);
+            airTime = 0f;
+        }
+        else
+        {
+            airTime += Time.fixedDeltaTime;
+        }
+
         Vector3 velocity = rb.velocity;
 
         // 4. Zmiana toru
@@ -249,6 +266,7 @@ public class PlayerMovement : MonoBehaviour
             jumpAvailable = false;  // Zużyto prawo do skoku
             isGrounded = false;
             jumpAnimationLock = true;
+            AudioManager.Play(SoundType.Jump);
 
             if (useAnimator && animator != null)
                 animator.SetTrigger(jumpTriggerHash);
@@ -343,6 +361,7 @@ public class PlayerMovement : MonoBehaviour
     {
         isSliding = true;
         currentSlideTimer = slideDuration; // Zaczynamy odliczanie
+        AudioManager.Play(SoundType.Slide);
 
         if (useAnimator && animator != null)
             animator.SetTrigger(slideTriggerHash);

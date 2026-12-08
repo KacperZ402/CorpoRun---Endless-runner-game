@@ -50,6 +50,10 @@ public class PowerUpUpgradeItemUI : MonoBehaviour
         {
             buyButton.onClick.AddListener(Buy);
 
+            // zakup ma własny dźwięk (Buy) zamiast zwykłego kliknięcia
+            if (!buyButton.TryGetComponent(out NoClickSound _))
+                buyButton.gameObject.AddComponent<NoClickSound>();
+
             // wszystkie warstwy przycisku (tło, ramki, poświata) – oprócz napisu
             foreach (Graphic g in buyButton.GetComponentsInChildren<Graphic>(true))
             {
@@ -121,7 +125,10 @@ public class PowerUpUpgradeItemUI : MonoBehaviour
     private void Buy()
     {
         if (upgrades != null && upgrades.TryBuy(type))
+        {
+            AudioManager.Play(SoundType.Buy);
             RefreshAll(); // cały panel: ceny, napisy, alfa i przyciski na nowo
+        }
     }
 
     private void SetAlpha(int alpha255)

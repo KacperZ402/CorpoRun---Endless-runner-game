@@ -1,9 +1,22 @@
 using UnityEngine;
 
+public enum ObstacleMaterial { Metal, Wood, Cardboard, Wall }
+
 // Przeszkoda, którą tarcza może zbić. Chowa collidery i renderery,
 // a przy ponownym włączeniu (segment z poola) wraca do stanu z prefaba.
 public class BreakableObstacle : MonoBehaviour
 {
+    [Tooltip("Z czego jest przeszkoda – decyduje o dźwięku uderzenia")]
+    [SerializeField] private ObstacleMaterial material = ObstacleMaterial.Metal;
+
+    public SoundType HitSound => material switch
+    {
+        ObstacleMaterial.Wood => SoundType.HitWood,
+        ObstacleMaterial.Cardboard => SoundType.HitCardboard,
+        ObstacleMaterial.Wall => SoundType.HitWall,
+        _ => SoundType.HitMetal,
+    };
+
     private Collider[] colliders;
     private Renderer[] renderers;
     private bool[] colliderDefaults;

@@ -3,9 +3,8 @@ using UnityEngine;
 
 public class GlassBreaking : MonoBehaviour
 {
-    [Header("Prefab i dźwięk")]
+    [Header("Prefab")]
     public GameObject replacementPrefab;   // Prefab odłamków szkła
-    public AudioClip breakSound;           // Dźwięk tłuczenia szkła
 
     private bool hasBroken = false;
 
@@ -17,9 +16,8 @@ public class GlassBreaking : MonoBehaviour
         {
             hasBroken = true;
 
-            // Odtwórz dźwięk
-            if (breakSound != null)
-                AudioSource.PlayClipAtPoint(breakSound, transform.position);
+            // Dźwięk gra przy graczu (AudioManager), a nie w miejscu szyby
+            AudioManager.Play(SoundType.GlassBreak);
 
             // Podmień szybę na odłamki, przypisując do tego samego rodzica
             if (replacementPrefab != null)

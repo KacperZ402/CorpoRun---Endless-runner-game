@@ -35,12 +35,15 @@ namespace CorpoRun.UI
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left || !IsInteractable()) return;
+            AudioManager.Play(SoundType.Click);
             Set(!isOn, true);
         }
 
         public void OnSubmit(BaseEventData eventData)
         {
-            if (IsInteractable()) Set(!isOn, true);
+            if (!IsInteractable()) return;
+            AudioManager.Play(SoundType.Click);
+            Set(!isOn, true);
         }
 
         // notify = false: ustawienie bez eventu (np. przy wczytaniu opcji) – gałka od razu na miejscu

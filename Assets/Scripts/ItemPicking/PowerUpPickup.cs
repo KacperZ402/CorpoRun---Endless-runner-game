@@ -5,6 +5,8 @@ public class PowerUpPickup : PickupItem
 {
     [SerializeField] private PowerUpType type = PowerUpType.Magnet;
 
+    protected override SoundType CollectSound => SoundType.PowerUp;
+
     protected override void OnCollect(GameObject player)
     {
         PowerUpManager manager = player.GetComponentInParent<PowerUpManager>();
