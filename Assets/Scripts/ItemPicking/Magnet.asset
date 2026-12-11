@@ -24,10 +24,10 @@ MonoBehaviour:
     durationPerUpgrade: 2
     basePrice: 200
   - type: 2
-    baseDuration: 8
+    baseDuration: 20
     durationPerUpgrade: 2
     basePrice: 200
   - type: 3
-    baseDuration: 8
+    baseDuration: 4
     durationPerUpgrade: 1
     basePrice: 200

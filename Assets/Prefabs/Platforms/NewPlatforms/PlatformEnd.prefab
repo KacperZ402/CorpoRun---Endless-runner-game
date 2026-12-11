@@ -342,7 +342,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   replacementPrefab: {fileID: 7809761977016381330, guid: 2fbd46eee4f32a549a45a056b35f01e8, type: 3}
-  breakSound: {fileID: 8300000, guid: 4a40fc7d4504b3549be16433292ec799, type: 3}
 --- !u!65 &1908184753779074893
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -462,7 +461,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   replacementPrefab: {fileID: 7809761977016381330, guid: 2fbd46eee4f32a549a45a056b35f01e8, type: 3}
-  breakSound: {fileID: 8300000, guid: 4a40fc7d4504b3549be16433292ec799, type: 3}
 --- !u!65 &8724892162759562960
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1245,11 +1243,11 @@ MonoBehaviour:
   - {fileID: 5213751167925990710, guid: 309aaa4d41f09a348bac0c8c150a008b, type: 3}
   - {fileID: 6878449068442612945, guid: c762be45074ba7149977b846ee354002, type: 3}
   - {fileID: 829835764221397866, guid: a356712c3414bf34ca4f5c56327e9000, type: 3}
-  maxSegments: 7
+  maxSegments: 5
   useBatchedSpawn: 1
-  maxSegmentsPerFrame: 5
+  maxSegmentsPerFrame: 1
   queueChildSingleSpawners: 1
-  childSingleSpawnersPerFrame: 10
+  childSingleSpawnersPerFrame: 2
 --- !u!1 &7116605847722663463
 GameObject:
   m_ObjectHideFlags: 0
@@ -1402,7 +1400,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   replacementPrefab: {fileID: 7809761977016381330, guid: 2fbd46eee4f32a549a45a056b35f01e8, type: 3}
-  breakSound: {fileID: 8300000, guid: 4a40fc7d4504b3549be16433292ec799, type: 3}
 --- !u!65 &5786618389769423953
 BoxCollider:
   m_ObjectHideFlags: 0
