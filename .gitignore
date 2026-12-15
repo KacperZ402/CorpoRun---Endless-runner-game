@@ -36,6 +36,10 @@ Thumbs.db
 # Unity addressables cache
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
 /[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.link*
+Assets/Plugins
+Assets/ExternalDependencyManager
+Assets/SmokeTest
+Assets/GooglePlayGames
 
 # Unity Collaborate (jeśli nie używasz)
 .collabignore

@@ -31,6 +31,34 @@ public class SaveData
     public float musicVolume = 1f;
     public float sfxVolume = 1f;
     public bool vibration = true;
+
+    // Scala dwa zapisy (telefon i chmura Google) tak, żeby postęp nie przepadł.
+    // Podstawą jest zapis, który jest dalej w grze (więcej biegów, przy remisie – nowszy): z niego są monety,
+    // wybrany skin i ustawienia. Z drugiego dochodzi to, czego nie wolno stracić: rekord, skiny i ulepszenia.
+    // Nowe pola biorą się z podstawy – jeśli coś ma brać większą wartość albo się sumować, dopisz to tutaj.
+    public static SaveData Merge(SaveData a, SaveData b)
+    {
+        bool bAhead = b.totalRuns != a.totalRuns ? b.totalRuns > a.totalRuns : b.lastSaveTime > a.lastSaveTime;
+        SaveData ahead = bAhead ? b : a;
+        SaveData other = bAhead ? a : b;
+
+        SaveData merged = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(ahead)); // kopia
+        merged.highScore = Mathf.Max(merged.highScore, other.highScore);
+
+        foreach (string skin in other.unlockedSkins)
+            if (!merged.unlockedSkins.Contains(skin))
+                merged.unlockedSkins.Add(skin);
+
+        for (int i = 0; i < other.powerUpLevels.Count; i++)
+        {
+            if (i < merged.powerUpLevels.Count)
+                merged.powerUpLevels[i] = Mathf.Max(merged.powerUpLevels[i], other.powerUpLevels[i]);
+            else
+                merged.powerUpLevels.Add(other.powerUpLevels[i]);
+        }
+
+        return merged;
+    }
 }
 
 // ===================== MENEDŻER ZAPISU =====================
@@ -165,6 +193,29 @@ public class GameSaver : MonoBehaviour
     public void SetSfxVolume(float v) { Data.sfxVolume = Mathf.Clamp01(v); OnDataChanged?.Invoke(); }
     public void SetVibration(bool on) { Data.vibration = on; SaveAndNotify(); }
 
+    // ===================== CHMURA (GooglePlayManager) =====================
+
+    // Zapis do wysłania do chmury – ten sam podpisany format co plik na dysku
+    public byte[] ToCloudBytes() => Encoding.UTF8.GetBytes(Pack(Data));
+
+    // false = pusty plik w chmurze (pierwsze połączenie) albo dane nie do odczytania
+    public bool TryReadCloudBytes(byte[] bytes, out SaveData data)
+    {
+        data = null;
+        return bytes != null && bytes.Length > 0 && TryUnpack(Encoding.UTF8.GetString(bytes), out data);
+    }
+
+    // Scala zapis z chmury z tym w telefonie (SaveData.Merge). Zwraca true, jeśli coś się zmieniło.
+    public bool MergeFromCloud(SaveData cloud)
+    {
+        SaveData merged = SaveData.Merge(Data, cloud);
+        if (JsonUtility.ToJson(merged) == JsonUtility.ToJson(Data)) return false;
+
+        Data = merged;
+        SaveAndNotify();
+        return true;
+    }
+
     // ===================== ZAPIS / ODCZYT =====================
 
     public void Save()
@@ -176,16 +227,9 @@ public class GameSaver : MonoBehaviour
             Data.version = CurrentVersion;
             Data.lastSaveTime = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-            string json = JsonUtility.ToJson(Data);
-            var file = new SaveFile
-            {
-                data = Convert.ToBase64String(Encoding.UTF8.GetBytes(json)),
-                sig = Sign(json)
-            };
-
             // Najpierw zapis do pliku tymczasowego, potem podmiana –
             // crash w trakcie zapisu nie zniszczy poprzedniego save'a
-            System.IO.File.WriteAllText(TempPath, JsonUtility.ToJson(file));
+            System.IO.File.WriteAllText(TempPath, Pack(Data));
 
             if (System.IO.File.Exists(SavePath))
             {
@@ -223,13 +267,36 @@ public class GameSaver : MonoBehaviour
         result = null;
         try
         {
-            if (!System.IO.File.Exists(path)) return false;
+            return System.IO.File.Exists(path) && TryUnpack(System.IO.File.ReadAllText(path), out result);
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
-            var file = JsonUtility.FromJson<SaveFile>(System.IO.File.ReadAllText(path));
+    // Format zapisu: JSON w base64 + podpis. Ten sam idzie na dysk i do chmury.
+    private string Pack(SaveData data)
+    {
+        string json = JsonUtility.ToJson(data);
+        var file = new SaveFile
+        {
+            data = Convert.ToBase64String(Encoding.UTF8.GetBytes(json)),
+            sig = Sign(json)
+        };
+        return JsonUtility.ToJson(file);
+    }
+
+    private bool TryUnpack(string text, out SaveData result)
+    {
+        result = null;
+        try
+        {
+            var file = JsonUtility.FromJson<SaveFile>(text);
             if (file == null || string.IsNullOrEmpty(file.data)) return false;
 
             string json = Encoding.UTF8.GetString(Convert.FromBase64String(file.data));
-            if (Sign(json) != file.sig) return false; // ktoś grzebał w pliku
+            if (Sign(json) != file.sig) return false; // ktoś grzebał w danych
 
             result = JsonUtility.FromJson<SaveData>(json);
             return result != null;

@@ -4,5 +4,8 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/sejw.unity
+    guid: e40d7f5c7c9012b4694081c835ee8486
   m_configObjects: {}

@@ -52,7 +52,10 @@ public class GameHUD : MonoBehaviour
 
         // Wczytanie rekordu z GameSaver
         if (GameSaver.Instance != null)
+        {
             highScoreMeters = GameSaver.Instance.Data.highScore;
+            GameSaver.Instance.OnDataChanged += OnSaveChanged;
+        }
         else
             Debug.LogError("Brak GameSaver w scenie! Dodaj go do pierwszej sceny.");
 
@@ -60,6 +63,23 @@ public class GameHUD : MonoBehaviour
         UpdateCoinsUI();
         if (distanceText != null) distanceText.SetText("{0}", 0);
         if (highScoreText != null) highScoreText.SetText("BEST: {0}", highScoreMeters);
+    }
+
+    private void OnDestroy()
+    {
+        if (GameSaver.Instance != null)
+            GameSaver.Instance.OnDataChanged -= OnSaveChanged;
+    }
+
+    // Rekord mógł urosnąć po pobraniu zapisu z chmury Google (np. gra na nowym telefonie)
+    private void OnSaveChanged()
+    {
+        int saved = GameSaver.Instance.Data.highScore;
+        if (saved <= highScoreMeters) return;
+
+        highScoreMeters = saved;
+        if (highScoreText != null)
+            highScoreText.SetText("BEST: {0}", highScoreMeters);
     }
 
     private void Update()
