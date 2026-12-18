@@ -16876,8 +16876,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   mixer: {fileID: 24100000, guid: bd747e1e249eff44d8a4565ffa7472a6, type: 2}
-  musicParam: MusicVolume
-  sfxParam: SfxVolume
+  musicParam: Music
+  sfxParam: Sfx
 --- !u!114 &593691966
 MonoBehaviour:
   m_ObjectHideFlags: 0

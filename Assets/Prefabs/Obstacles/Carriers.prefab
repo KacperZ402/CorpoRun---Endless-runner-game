@@ -126,6 +126,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: b87a63141ce741a4fa19866a61e78f18, type: 2}
     - target: {fileID: 5866666021909216657, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
+      propertyPath: m_CullingMode
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5866666021909216657, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
@@ -226,6 +230,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8aacefb73d39ddd47ba461935c0f603f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  material: 0
 --- !u!95 &8188790475607880731 stripped
 Animator:
   m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
