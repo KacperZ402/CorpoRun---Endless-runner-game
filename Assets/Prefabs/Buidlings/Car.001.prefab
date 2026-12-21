@@ -65,7 +65,7 @@ GameObject:
   - component: {fileID: 7069675921860669372}
   - component: {fileID: -251141243295336396}
   - component: {fileID: 2173235468054056390}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Car.001
   m_TagString: Untagged
   m_Icon: {fileID: 0}

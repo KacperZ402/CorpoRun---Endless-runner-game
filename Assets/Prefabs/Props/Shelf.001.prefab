@@ -634,9 +634,6 @@ MonoBehaviour:
     spawnMultiple: 1
   spacing: 1.15
   maxPropsPerZone: 3
-  keepLayerName: Keep
-  useBatchedSpawn: 1
-  maxOpsPerFrame: 20
 --- !u!1 &6807310253333905577
 GameObject:
   m_ObjectHideFlags: 0
@@ -753,7 +750,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7517353839479620193}
   - component: {fileID: 8128111471648177960}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: Shelf.001
   m_TagString: Prop
   m_Icon: {fileID: 0}

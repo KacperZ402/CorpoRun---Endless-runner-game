@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 836002467700080245}
   - component: {fileID: 5376614928449334947}
   - component: {fileID: -4749644617932713838}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: sheetPile
   m_TagString: Prop
   m_Icon: {fileID: 0}

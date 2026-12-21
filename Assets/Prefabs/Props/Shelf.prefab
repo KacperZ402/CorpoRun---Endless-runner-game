@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3325841364248245780}
   - component: {fileID: 674770343674774934}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: Shelf
   m_TagString: Prop
   m_Icon: {fileID: 0}
@@ -467,9 +467,6 @@ MonoBehaviour:
     spawnMultiple: 1
   spacing: 1.15
   maxPropsPerZone: 3
-  keepLayerName: Keep
-  useBatchedSpawn: 1
-  maxOpsPerFrame: 20
 --- !u!33 &5220867526713619640
 MeshFilter:
   m_ObjectHideFlags: 0

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8438054531463174167}
   - component: {fileID: 723171833396017911}
   - component: {fileID: 6679596799682723202}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Car.002
   m_TagString: Untagged
   m_Icon: {fileID: 0}

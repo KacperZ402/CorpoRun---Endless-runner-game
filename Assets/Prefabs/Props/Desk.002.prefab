@@ -129,7 +129,7 @@ GameObject:
   - component: {fileID: 1625104097233476396}
   - component: {fileID: 1421839313518539543}
   - component: {fileID: 8791124932688913420}
-  m_Layer: 7
+  m_Layer: 6
   m_Name: Desk.002
   m_TagString: Prop
   m_Icon: {fileID: 0}
@@ -253,7 +253,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: babda978807e55b4ebf2abb058914506, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  regenerateOnEnable: 1
   tableType: 1
   allowDuplicateProps: 0
   allowSpawnOnFullSurface: 1
@@ -360,7 +359,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 21129135d1b85114b9823deccda874b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  regenerateOnEnable: 1
   prefabs:
   - {fileID: 1032902127296263103, guid: 9c91223e5f17d7741b641fa28894ce3a, type: 3}
   - {fileID: 589631797816271865, guid: 64904f2ac1aa2c144afe06518c822d46, type: 3}

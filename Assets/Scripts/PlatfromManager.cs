@@ -33,7 +33,7 @@ public class PlatformManager : MonoBehaviour
     /// </summary>
     public void OnTriggerActivated(Transform endPoint)
     {
-        Log($"OnTriggerActivated | instanceId={GetInstanceID()} | cycleStarted={cycleStarted} | spawnedCount={spawnedCount} | targetCount={targetCount} | endPoint={(endPoint != null ? endPoint.name : "null")}");
+        Log($"OnTriggerActivated | instanceId={GetEntityId()} | cycleStarted={cycleStarted} | spawnedCount={spawnedCount} | targetCount={targetCount} | endPoint={(endPoint != null ? endPoint.name : "null")}");
 
         if (!cycleStarted)
         {

@@ -27,7 +27,7 @@ public class EndPointTrigger : MonoBehaviour
         {
             string managerInfo = platformManager == null
                 ? "null"
-                : $"{platformManager.name}#{platformManager.GetInstanceID()}";
+                : $"{platformManager.name}#{platformManager.GetEntityId()}";
             Debug.Log($"[EndPointTrigger:{name}] Triggered | parent={(transform.parent != null ? transform.parent.name : "null")} | manager={managerInfo}");
         }
 

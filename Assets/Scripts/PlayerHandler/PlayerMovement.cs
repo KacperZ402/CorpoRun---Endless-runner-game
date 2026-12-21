@@ -227,7 +227,7 @@ public class PlayerMovement : MonoBehaviour
             airTime += Time.fixedDeltaTime;
         }
 
-        Vector3 velocity = rb.velocity;
+        Vector3 velocity = rb.linearVelocity;
 
         // 4. Zmiana toru
         targetX = LaneToWorldX(currentLane);
@@ -248,7 +248,7 @@ public class PlayerMovement : MonoBehaviour
             else
             {
                 velocity.y = Mathf.Clamp((boostHeight - rb.position.y) / Time.fixedDeltaTime, -10f, 10f);
-                rb.velocity = velocity;
+                rb.linearVelocity = velocity;
                 UpdateAnimatorGroundedState();
                 return;
             }
@@ -281,18 +281,18 @@ public class PlayerMovement : MonoBehaviour
         slideRequested = false;
 
         // Aktualizujemy prędkość zanim nałożymy modyfikatory grawitacji i wślizgu
-        rb.velocity = velocity;
+        rb.linearVelocity = velocity;
 
         // 7. Modyfikatory Grawitacji
-        if (rb.velocity.y <= 0f)
+        if (rb.linearVelocity.y <= 0f)
         {
             // Spadanie 
-            rb.velocity += (fallMultiplier - 1f) * Physics.gravity.y * Time.fixedDeltaTime * Vector3.up;
+            rb.linearVelocity += (fallMultiplier - 1f) * Physics.gravity.y * Time.fixedDeltaTime * Vector3.up;
         }
         else
         {
             // WZNOSZENIE (wciśnięta spacja) - to jest ten Twój szybki skok
-            rb.velocity += (riseMultiplier - 1f) * Physics.gravity.y * Time.fixedDeltaTime * Vector3.up;
+            rb.linearVelocity += (riseMultiplier - 1f) * Physics.gravity.y * Time.fixedDeltaTime * Vector3.up;
         }
 
         // 8. OBSŁUGA CZASU WŚLIZGU I DOCISK DO ZIEMI

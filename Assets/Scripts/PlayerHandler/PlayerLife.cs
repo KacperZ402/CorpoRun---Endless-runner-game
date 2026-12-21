@@ -77,7 +77,7 @@ public class PlayerLife : MonoBehaviour
         // Wyłączenie skryptu ruchu = koniec inputu i FixedUpdate ruchu
         movement.enabled = false;
 
-        Vector3 ragdollMomentum = new Vector3(0f, mainRb.velocity.y, movement.moveSpeedZ * 0.5f);
+        Vector3 ragdollMomentum = new Vector3(0f, mainRb.linearVelocity.y, movement.moveSpeedZ * 0.5f);
 
         if (animator != null) animator.enabled = false;
         if (mainCollider != null) mainCollider.enabled = false;
@@ -87,7 +87,7 @@ public class PlayerLife : MonoBehaviour
         {
             ragdollRoot.SetActive(true);
             foreach (Rigidbody bone in ragdollBones)
-                bone.velocity = ragdollMomentum;
+                bone.linearVelocity = ragdollMomentum;
         }
 
         if (GameHUD.Instance != null)
@@ -110,7 +110,7 @@ public class PlayerLife : MonoBehaviour
         mainRb.isKinematic = true;
         transform.position = revivePosition;
         mainRb.position = revivePosition;
-        mainRb.velocity = Vector3.zero;
+        mainRb.linearVelocity = Vector3.zero;
 
         // Sprzątanie ragdolla i pobudka fizyki
         if (ragdollRoot != null) ragdollRoot.SetActive(false);
