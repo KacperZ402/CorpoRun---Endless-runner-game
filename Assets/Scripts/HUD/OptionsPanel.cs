@@ -6,7 +6,7 @@ using Settings = global::GameSettings; // ustawienia w PlayerPrefs
 
 namespace CorpoRun.UI
 {
-    // Panel opcji: głośność, sterowanie, multi swipe, czułość swipe, grafika.
+    // Panel opcji: głośność, sterowanie, multi swipe, czułość swipe, grafika, prywatność reklam.
     // Niezależny od sklepu – wszystko zapisuje przez GameSettings.
     public class OptionsUI : MonoBehaviour
     {
@@ -32,6 +32,10 @@ namespace CorpoRun.UI
         public SegmentedUI graphics;
         [Tooltip("Który poziom z Project Settings → Quality odpowiada kolejnym segmentom")]
         public int[] graphicsQualityLevels = { 0, 1, 2 };
+
+        [Header("Prywatność reklam")]
+        [Tooltip("Przycisk, który otwiera formularz zgody Google. Na telefonie widać go tylko tam, gdzie jest wymagany, np. w UE")]
+        [SerializeField] private GameObject privacyButton;
 
         public UnityEvent onClosed = new UnityEvent();
 
@@ -73,7 +77,11 @@ namespace CorpoRun.UI
                     Settings.QualityLevel = graphicsQualityLevels[ClampIndex(index, graphicsQualityLevels.Length)]);
         }
 
-        void OnEnable() => Load();
+        void OnEnable()
+        {
+            Load();
+            RefreshPrivacyButton();
+        }
 
         // zapis na dysk przy zamknięciu panelu
         void OnDisable() => Settings.Save();
@@ -177,5 +185,20 @@ namespace CorpoRun.UI
             }
             return best;
         }
+
+        private void RefreshPrivacyButton()
+        {
+            if (privacyButton != null)
+                privacyButton.SetActive(AdManager.Instance != null && AdManager.Instance.PrivacyOptionsRequired);
+        }
+
+        // Podepnij w OnClick przycisku „Privacy settings”
+        public void OnPrivacyClicked()
+        {
+            if (AdManager.Instance != null)
+                AdManager.Instance.ShowPrivacyOptions();
+        }
+
+        public void OpenPrivacyPolicy() => Application.OpenURL("https://docs.google.com/document/d/e/2PACX-1vR7eDW93S6KJGviU_ZAJ69xL9XIMPZBseGEM7Q_yiEe0KKHDGyjFzAT6dGHMLGgKg/pub");
     }
 }

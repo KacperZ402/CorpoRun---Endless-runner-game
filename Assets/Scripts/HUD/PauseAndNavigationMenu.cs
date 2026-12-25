@@ -1,6 +1,8 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 public class PauseAndNavigationMenu : MonoBehaviour
 {
@@ -16,21 +18,47 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
     [Header("Ekran Śmierci (Death Screen)")]
     [SerializeField] private GameObject gameOverPanel;
-    [Tooltip("Przycisk oglądania reklamy - wyłączymy go, jeśli gracz zużył już Revive w tym biegu")]
+    [Tooltip("Przycisk Continue – wskrzeszenie za obejrzenie reklam")]
     [SerializeField] private GameObject watchAdButton;
+
+    [Header("Continue za reklamy")]
+    [Tooltip("Mały napis na przycisku Continue. Puste = dziecko przycisku o nazwie Hint.")]
+    [SerializeField] private TMP_Text watchAdHint;
+    [Tooltip("Ile razy w jednym biegu można użyć Continue. Potem przycisk znika z ekranu śmierci.")]
+    [SerializeField] private int maxContinues = 2;
+    [Tooltip("Pierwsze Continue w biegu kosztuje 1 reklamę, a każde następne tyle razy więcej niż poprzednie (3 = najpierw 1, potem 3)")]
+    [SerializeField] private int adsMultiplier = 3;
+    [SerializeField] private string oneAdText = "watch a short ad";
+    [Tooltip("{0} = która to reklama, {1} = ile trzeba obejrzeć")]
+    [SerializeField] private string manyAdsText = "watch ad {0}/{1}";
+    [SerializeField] private string loadingAdText = "loading ad...";
+    [SerializeField] private string noInternetText = "no internet connection";
 
     [Header("Co ma się stać po obejrzeniu reklamy (Revive)")]
     [Tooltip("Podepnij tu np. metodę RevivePlayer() ze skryptu gracza oraz ClearZoneAhead z TrackObstacleCleaner")]
     public UnityEvent onPlayerRevived;
 
     private GameObject currentActiveSubPanel;
-    private bool hasUsedRevive = false;
+
+    // Nowy bieg = scena wczytana od nowa, więc te liczniki same wracają do początku
+    private int continuesUsed;   // ile razy gracz użył już Continue
+    private int adsRequired = 1; // ile reklam kosztuje najbliższe Continue
+    private int adsWatched;      // ile z nich gracz już obejrzał
+    private Button continueButton;
 
     private void Awake()
     {
         IsGamePaused = false;
-        hasUsedRevive = false;
         Time.timeScale = 1f;
+
+        if (watchAdButton != null)
+        {
+            continueButton = watchAdButton.GetComponent<Button>();
+
+            Transform hint = watchAdButton.transform.Find("Hint");
+            if (watchAdHint == null && hint != null)
+                watchAdHint = hint.GetComponent<TMP_Text>();
+        }
 
         if (pauseRootContainer != null)
             pauseRootContainer.SetActive(true);
@@ -40,6 +68,18 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        AdManager.Changed += RefreshContinue;
+        AdManager.AdWatched += OnAdWatched;
+    }
+
+    private void OnDisable()
+    {
+        AdManager.Changed -= RefreshContinue;
+        AdManager.AdWatched -= OnAdWatched;
     }
 
     private void Update()
@@ -82,26 +122,66 @@ public class PauseAndNavigationMenu : MonoBehaviour
         if (gameOverPanel != null)
             gameOverPanel.SetActive(true);
 
-        // Pokazujemy przycisk reklamy tylko wtedy, gdy gracz jeszcze się nie wskrzesił w tym biegu
         if (watchAdButton != null)
-            watchAdButton.SetActive(!hasUsedRevive);
+            watchAdButton.SetActive(continuesUsed < maxContinues);
+
+        // jeśli reklama się wcześniej nie załadowała, próbujemy od razu – gracz właśnie jej potrzebuje
+        if (AdManager.Instance != null)
+            AdManager.Instance.RetryNow();
+
+        RefreshContinue();
     }
 
-    // ---> PODPINASZ POD PRZYCISK "OBEJRZYJ REKLAMĘ" <---
+    // Przycisk Continue: klikalny, gdy reklama jest gotowa, a napis mówi, która to reklama z ilu
+    private void RefreshContinue()
+    {
+        bool ready = AdManager.Instance == null || AdManager.Instance.IsRewardedReady;
+
+        if (continueButton != null)
+            continueButton.interactable = ready;
+
+        if (watchAdHint == null) return;
+
+        if (ready)
+            watchAdHint.text = adsRequired == 1 ? oneAdText : string.Format(manyAdsText, adsWatched + 1, adsRequired);
+        else if (Application.internetReachability == NetworkReachability.NotReachable)
+            watchAdHint.text = noInternetText;
+        else
+            watchAdHint.text = loadingAdText;
+    }
+
+    // ---> PODPINASZ POD PRZYCISK "CONTINUE" <---
+    // Jedno kliknięcie = jedna reklama, więc gracz może przerwać w każdej chwili (Restart / Main Menu)
     public void OnWatchAdForReviveClicked()
     {
-        if (hasUsedRevive) return;
+        if (AdManager.Instance != null)
+        {
+            AdManager.Instance.ShowRewarded();
+            return;
+        }
 
-        // TUTAJ w przyszłości wstawisz wywołanie SDK reklam (np. Unity Ads / AdMob):
-        // AdsManager.Instance.ShowRewardedAd(CompleteReviveAfterAd);
-
-        // Na razie (dopóki nie masz podpiętego SDK reklam) odpalamy wskrzeszenie od razu:
+        Debug.LogWarning("[Ads] Brak AdManager w scenie – Continue bez reklamy.");
         CompleteReviveAfterAd();
+    }
+
+    // Reklama obejrzana do końca. Po ostatniej wymaganej gracz od razu wraca do biegu.
+    private void OnAdWatched()
+    {
+        if (gameOverPanel == null || !gameOverPanel.activeSelf) return; // ekran śmierci już zamknięty
+
+        adsWatched++;
+        if (adsWatched >= adsRequired)
+            CompleteReviveAfterAd();
+        else
+            RefreshContinue();
     }
 
     private void CompleteReviveAfterAd()
     {
-        hasUsedRevive = true;
+        // następne Continue w tym biegu będzie droższe
+        continuesUsed++;
+        adsRequired *= adsMultiplier;
+        adsWatched = 0;
 
         // Chowamy Death Screen i przywracamy HUD oraz przycisk pauzy
         if (gameOverPanel != null)

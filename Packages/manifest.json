@@ -1,6 +1,8 @@
 {
   "dependencies": {
+    "com.google.ads.mobile": "11.8.0",
     "com.unity.collab-proxy": "2.15.0",
+    "com.unity.external-dependency-manager": "2.1.1",
     "com.unity.feature.development": "1.0.2",
     "com.unity.memoryprofiler": "1.2.1",
     "com.unity.multiplayer.center": "3.0.0",
@@ -46,5 +48,14 @@
     "com.unity.modules.video": "1.0.0",
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0"
-  }
+  },
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": [
+        "com.google.ads.mobile"
+      ]
+    }
+  ]
 }
