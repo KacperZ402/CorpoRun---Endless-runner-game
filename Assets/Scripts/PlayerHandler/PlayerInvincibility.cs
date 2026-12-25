@@ -41,27 +41,23 @@ public class PlayerInvincibility : MonoBehaviour
         }
 
         float timer = 0f;
+        float nextBlink = 0f;
         bool isVisible = true;
         float fastBlinkThreshold = duration * fastBlinkFrom;
 
-        WaitForSeconds normalWait = new WaitForSeconds(blinkInterval);
-        WaitForSeconds fastWait = new WaitForSeconds(fastBlinkInterval);
-
         while (timer < duration)
         {
-            isVisible = !isVisible;
-            SetVisible(isVisible);
+            if (timer >= nextBlink)
+            {
+                isVisible = !isVisible;
+                nextBlink += timer >= fastBlinkThreshold ? fastBlinkInterval : blinkInterval;
+            }
 
-            if (timer >= fastBlinkThreshold)
-            {
-                yield return fastWait;
-                timer += fastBlinkInterval;
-            }
-            else
-            {
-                yield return normalWait;
-                timer += blinkInterval;
-            }
+            // w pauzie i podczas odliczania czas stoi, więc ukryta postać zniknęłaby na długo – wtedy zawsze ją widać
+            SetVisible(isVisible || PauseAndNavigationMenu.IsGamePaused);
+
+            yield return null;
+            timer += Time.deltaTime;
         }
 
         Finish();

@@ -20,7 +20,7 @@ public class PlayerMovement : MonoBehaviour
     private float startMoveSpeedZ;
     private float nextSpeedMilestoneZ;
     private bool isMaxSpeedReached = false;
-    private Vector3 lastPlatformPosition;
+    private Vector3 lastPlatformPosition; // miejsce odrodzenia na ostatniej platformie
     private bool isHovering; // po boost'cie: bez grawitacji, dopóki pod graczem nie ma podłogi
     [SerializeField] private float hoverGroundCheckDistance = 10f;
     private int hoverGroundMask;
@@ -45,6 +45,10 @@ public class PlayerMovement : MonoBehaviour
 
 
     private float jumpBufferCounter;
+
+    [Header("Odrodzenie po Continue")]
+    [Tooltip("Ile jednostek za początkiem platformy odradza się gracz. Mniej: postać chowa się za ścianą z drzwiami. Więcej: staje w pierwszym rzędzie przeszkód.")]
+    [SerializeField] private float respawnOffsetZ = 18f;
 
     [Header("Dźwięk")]
     [Tooltip("Ile sekund w powietrzu, żeby lądowanie zagrało dźwięk (krótkie przerwy, np. między kafelkami podłogi, są pomijane)")]
@@ -114,7 +118,7 @@ public class PlayerMovement : MonoBehaviour
 
     private float targetX;
     private float nextX;
-    private Collider currentFloorCollider;
+    private Transform currentPlatform; // platforma, której punkt odrodzenia jest już zapisany
 
     private bool CanControl => isActiveAndEnabled && !PauseAndNavigationMenu.IsGamePaused;
 
@@ -205,11 +209,13 @@ public class PlayerMovement : MonoBehaviour
                     isGrounded = true;
                     jumpAvailable = true;
                     
-                    // Zapisuje platformę TYLKO gdy wejdziemy na NOWY kawałek podłogi
-                    if (!isBetweenBuildings && col != currentFloorCollider)
+                    // Zapisuje platformę TYLKO gdy wejdziemy na NOWĄ. Liczy się cała platforma, a nie to,
+                    // na czym stoi gracz, więc karton albo odłamki szkła nie przenoszą punktu odrodzenia
+                    Transform platform = col.transform.root;
+                    if (!isBetweenBuildings && platform != currentPlatform)
                     {
-                        lastPlatformPosition = col.transform.position;
-                        currentFloorCollider = col; // Zapamiętuje ten kawałek, żeby go nie nadpisywać co klatkę
+                        lastPlatformPosition = platform.position + Vector3.forward * respawnOffsetZ;
+                        currentPlatform = platform; // Zapamiętuje tę platformę, żeby jej nie nadpisywać co klatkę
                     }
                     break;
                 }
@@ -433,13 +439,29 @@ public class PlayerMovement : MonoBehaviour
         animator.SetBool(jumpLockBoolHash, jumpAnimationLock);
     }
 
-    public Vector3 RespawnPoint => new Vector3(LaneToWorldX(1), lastPlatformPosition.y, lastPlatformPosition.z);
+    public Vector3 RespawnPoint
+    {
+        get
+        {
+            Vector3 point = lastPlatformPosition;
+
+            // w długim skoku gracz mógł jeszcze nie dotknąć nowej platformy, a poprzednia już zniknęła – wtedy liczy się ta pod nim
+            if (currentPlatform == null && Physics.Raycast(rb.position + Vector3.up, Vector3.down, out RaycastHit hit,
+                    50f, hoverGroundMask, QueryTriggerInteraction.Ignore))
+                point = hit.transform.root.position + Vector3.forward * respawnOffsetZ;
+
+            // najwyżej o długość gracza dalej niż miejsce śmierci, żeby nie przeskoczyć triggera, który stawia kolejne platformy
+            float maxZ = rb.position.z + 2f * capsuleCollider.radius * transform.lossyScale.z;
+            return new Vector3(LaneToWorldX(1), point.y, Mathf.Min(point.z, maxZ));
+        }
+    }
 
     // Wołane przez PlayerLife przy wskrzeszeniu (już po teleportacji gracza)
     public void ResetForRevive()
     {
         laneVelocity = 0f;
         currentLane = 1;
+        currentTurnYaw = 0f; // śmierć przy zmianie pasa zostawia postać skręconą w bok
         EndSlide();
         jumpAvailable = false;
         isGrounded = false;
@@ -537,6 +559,7 @@ public class PlayerMovement : MonoBehaviour
         {
             // Zapisujemy pozycję samego Triggera jako punkt odrodzenia
             lastPlatformPosition = other.transform.position;
+            currentPlatform = other.transform.root; // budynek ma wiele pięter – jego podłoga nie może już nadpisać tego punktu
             lockedFloorY = other.transform.position.y;
             followCameraY = false;
         }

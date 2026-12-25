@@ -49,7 +49,8 @@ public class RunnerCamera : MonoBehaviour
         }
 
         // Płynne przejście w osi Y (brak szarpnięć przy wejściu w triggery)
-        float finalY = Mathf.Lerp(transform.position.y, targetY, ySmoothSpeed * Time.deltaTime);
+        // unscaled, żeby po wskrzeszeniu kamera doszła do gracza już podczas odliczania, gdy czas gry stoi
+        float finalY = Mathf.Lerp(transform.position.y, targetY, ySmoothSpeed * Time.unscaledDeltaTime);
 
         // Oś Z zawsze na sztywno za graczem
         float finalZ = playerTransform.position.z + zDistance;

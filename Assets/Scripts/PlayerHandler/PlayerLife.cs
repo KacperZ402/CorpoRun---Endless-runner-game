@@ -105,12 +105,17 @@ public class PlayerLife : MonoBehaviour
 
         Vector3 revivePosition = movement.RespawnPoint;
         revivePosition.y += reviveHeightOffset;
+        ClearObstacles(revivePosition);
 
-        // Twarda teleportacja fizyki
+        // Twarda teleportacja fizyki. Bez interpolacji, bo podczas odliczania czas stoi
+        // i postać zatrzymałaby się w połowie drogi między miejscem śmierci a punktem odrodzenia
+        RigidbodyInterpolation interpolation = mainRb.interpolation;
+        mainRb.interpolation = RigidbodyInterpolation.None;
         mainRb.isKinematic = true;
         transform.position = revivePosition;
         mainRb.position = revivePosition;
         mainRb.linearVelocity = Vector3.zero;
+        mainRb.interpolation = interpolation;
 
         // Sprzątanie ragdolla i pobudka fizyki
         if (ragdollRoot != null) ragdollRoot.SetActive(false);
@@ -131,5 +136,18 @@ public class PlayerLife : MonoBehaviour
 
         AudioManager.Play(SoundType.Revive);
         OnRevived?.Invoke();
+    }
+
+    // Chowa przeszkody w środkowym torze tam, gdzie staje postać, żeby podczas odliczania nie tkwiła w kartonie.
+    // Bieg się od tego nie zmienia: po wskrzeszeniu gracz jest nieśmiertelny i i tak by przez nie przebiegł.
+    private void ClearObstacles(Vector3 position)
+    {
+        Vector3 center = position + new Vector3(0f, 8f, 4f);
+        Vector3 halfSize = new Vector3(4f, 14f, 9f); // 5 jednostek za postacią i 13 przed nią
+        foreach (Collider col in Physics.OverlapBox(center, halfSize, Quaternion.identity, 1 << obstacleLayer))
+        {
+            BreakableObstacle obstacle = col.GetComponentInParent<BreakableObstacle>();
+            if (obstacle != null) obstacle.Break();
+        }
     }
 }

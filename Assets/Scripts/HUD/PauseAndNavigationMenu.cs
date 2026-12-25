@@ -34,6 +34,12 @@ public class PauseAndNavigationMenu : MonoBehaviour
     [SerializeField] private string loadingAdText = "loading ad...";
     [SerializeField] private string noInternetText = "no internet connection";
 
+    [Header("Odliczanie przed biegiem (po Resume i po Continue)")]
+    [Tooltip("Ile sekund gra jeszcze stoi, zanim bieg ruszy. 0 = rusza od razu.")]
+    [SerializeField] private int countdownSeconds = 3;
+    [Tooltip("Cyfra odliczania. Puste = skrypt sam zrobi ją na środku ekranu, czcionką wyniku z HUD.")]
+    [SerializeField] private TMP_Text countdownText;
+
     [Header("Co ma się stać po obejrzeniu reklamy (Revive)")]
     [Tooltip("Podepnij tu np. metodę RevivePlayer() ze skryptu gracza oraz ClearZoneAhead z TrackObstacleCleaner")]
     public UnityEvent onPlayerRevived;
@@ -45,6 +51,8 @@ public class PauseAndNavigationMenu : MonoBehaviour
     private int adsRequired = 1; // ile reklam kosztuje najbliższe Continue
     private int adsWatched;      // ile z nich gracz już obejrzał
     private Button continueButton;
+
+    private float countdownLeft; // ile sekund zostało do biegu; 0 = odliczanie nie trwa
 
     private void Awake()
     {
@@ -68,6 +76,9 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
+
+        if (countdownText != null)
+            countdownText.gameObject.SetActive(false);
     }
 
     private void OnEnable()
@@ -84,6 +95,10 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
     private void Update()
     {
+        // Min, bo pierwsza klatka po reklamie albo po powrocie do aplikacji potrafi trwać wiele sekund
+        if (countdownLeft > 0f)
+            UpdateCountdown(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (currentActiveSubPanel != null)
@@ -92,9 +107,10 @@ public class PauseAndNavigationMenu : MonoBehaviour
                 return;
             }
 
+            // HUD widać w biegu i podczas odliczania – wtedy przycisk wstecz otwiera menu pauzy
             bool isRunning = gameplayHudPanel != null && gameplayHudPanel.activeSelf;
 
-            if (!IsGamePaused && isRunning)
+            if (isRunning)
             {
                 PauseGame();
             }
@@ -183,24 +199,81 @@ public class PauseAndNavigationMenu : MonoBehaviour
         adsRequired *= adsMultiplier;
         adsWatched = 0;
 
-        // Chowamy Death Screen i przywracamy HUD oraz przycisk pauzy
         if (gameOverPanel != null)
             gameOverPanel.SetActive(false);
 
+        // Najpierw odliczanie, bo zatrzymuje grę – wskrzeszony gracz czeka na miejscu i rusza razem z biegiem
+        StartCountdown();
+
+        if (playerLife != null)
+            playerLife.Revive();
+    }
+
+    // ---> ODLICZANIE 3, 2, 1 <---
+    // Do końca odliczania gra stoi tak jak w pauzie, ale widać już HUD i tor
+    private void StartCountdown()
+    {
         if (gameplayHudPanel != null)
             gameplayHudPanel.SetActive(true);
 
         if (pauseRootContainer != null)
             pauseRootContainer.SetActive(true);
 
-        if (playerLife != null)
-            playerLife.Revive();
+        if (countdownText == null && gameplayHudPanel != null)
+            countdownText = CreateCountdownText();
+
+        countdownLeft = countdownSeconds;
+        UpdateCountdown(0f);
+    }
+
+    private void UpdateCountdown(float elapsed)
+    {
+        countdownLeft -= elapsed;
+        bool finished = countdownLeft <= 0f;
+
+        // co klatkę, bo testowa reklama w edytorze przy zamykaniu sama włącza czas
+        IsGamePaused = !finished;
+        Time.timeScale = finished ? 1f : 0f;
+
+        if (countdownText == null) return;
+
+        countdownText.gameObject.SetActive(!finished);
+        if (finished) return;
+
+        int number = Mathf.CeilToInt(countdownLeft);
+        countdownText.SetText("{0}", number);
+
+        // nowa cyfra wskakuje duża i w 0,2 s maleje do zwykłego rozmiaru
+        float shownFor = number - countdownLeft;
+        countdownText.transform.localScale = Vector3.one * Mathf.Lerp(1.5f, 1f, shownFor / 0.2f);
+    }
+
+    private TMP_Text CreateCountdownText()
+    {
+        TMP_Text scoreText = gameplayHudPanel.GetComponentInChildren<TMP_Text>(true); // pierwszy napis w HUD to wynik
+
+        var text = new GameObject("Countdown").AddComponent<TextMeshProUGUI>();
+        text.gameObject.layer = gameplayHudPanel.layer;
+        text.transform.SetParent(gameplayHudPanel.transform, false);
+        text.rectTransform.sizeDelta = new Vector2(400f, 300f);
+
+        if (scoreText != null)
+            text.font = scoreText.font;
+        text.fontSize = 200f;
+        text.alignment = TextAlignmentOptions.Center;
+        text.raycastTarget = false; // nie blokuje przycisków pod spodem
+        return text;
     }
 
     public void PauseGame()
     {
-        if (IsGamePaused) return;
+        if (IsGamePaused && countdownLeft <= 0f) return; // menu pauzy już otwarte
         IsGamePaused = true;
+
+        // pauza w trakcie odliczania przerywa je, a po Resume liczymy od nowa
+        countdownLeft = 0f;
+        if (countdownText != null)
+            countdownText.gameObject.SetActive(false);
 
         Time.timeScale = 0f;
 
@@ -216,8 +289,7 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
     public void ResumeGame()
     {
-        if (!IsGamePaused) return;
-        IsGamePaused = false;
+        if (!IsGamePaused || countdownLeft > 0f) return;
 
         if (currentActiveSubPanel != null)
         {
@@ -228,13 +300,7 @@ public class PauseAndNavigationMenu : MonoBehaviour
         if (mainButtonsPanel != null)
             mainButtonsPanel.SetActive(false);
 
-        if (pauseRootContainer != null)
-            pauseRootContainer.SetActive(true);
-
-        if (gameplayHudPanel != null)
-            gameplayHudPanel.SetActive(true);
-
-        Time.timeScale = 1f;
+        StartCountdown();
     }
 
     public void OpenSubPanel(GameObject targetPanel)
