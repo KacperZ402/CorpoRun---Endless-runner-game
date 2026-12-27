@@ -95,7 +95,7 @@ public class PauseAndNavigationMenu : MonoBehaviour
 
     private void Update()
     {
-        // Min, bo pierwsza klatka po reklamie albo po powrocie do aplikacji potrafi trwać wiele sekund
+        // Min, bo pierwsza klatka po reklamie potrafi trwać wiele sekund
         if (countdownLeft > 0f)
             UpdateCountdown(Mathf.Min(Time.unscaledDeltaTime, 0.1f));
 
@@ -119,6 +119,29 @@ public class PauseAndNavigationMenu : MonoBehaviour
                 ResumeGame();
             }
         }
+    }
+
+    // ---> GRACZ WYCHODZI Z APLIKACJI <---
+    // Po powrocie czeka na niego menu pauzy. Telefon zgłasza wyjście na dwa sposoby:
+
+    // 1. Coś zasłoniło grę, ale ona jeszcze działa: pasek powiadomień, lista aplikacji, pierwsza chwila po naciśnięciu Home.
+    // W edytorze to pomijamy, bo tam wystarczy kliknąć poza oknem Game, np. w Inspectorze
+    private void OnApplicationFocus(bool focused)
+    {
+        if (!focused && !Application.isEditor) PauseRun();
+    }
+
+    // 2. Gra zniknęła z ekranu: inna aplikacja, rozmowa, zgaszony ekran
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) PauseRun();
+    }
+
+    // W menu i na ekranie śmierci (także pod reklamą) nie ma czego zatrzymywać
+    private void PauseRun()
+    {
+        if (playerLife != null && playerLife.isActiveAndEnabled && !playerLife.IsDead)
+            PauseGame();
     }
 
     // ---> WYWOŁYWANE PRZY ŚMIERCI GRACZA <---

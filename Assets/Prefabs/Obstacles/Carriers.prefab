@@ -106,7 +106,7 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -1526964690268444965, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: e006558f9507a164d8bc181b3b025fc8, type: 2}
     - target: {fileID: -516098083770646512, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
@@ -173,7 +173,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3174916744602465499}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 09bbb3448eed86e40a04da6af2217f3c, type: 3}
   m_Name: 
@@ -289,7 +289,7 @@ PrefabInstance:
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: -1526964690268444965, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
-      propertyPath: m_Materials.Array.data[1]
+      propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: e006558f9507a164d8bc181b3b025fc8, type: 2}
     - target: {fileID: -516098083770646512, guid: 1ecc6bac35d7b4349b3aa0d5b2b99ba5, type: 3}
