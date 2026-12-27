@@ -13,6 +13,7 @@ public enum MusicType
 // Muzyka w tle: w trakcie biegu gra muzyka Run, poza nim (menu główne, ekran śmierci) – muzyka Menu.
 // Sama sprawdza stan gry co klatkę, więc inne skrypty nic nie muszą wywoływać.
 // Zmiana muzyki = płynne przenikanie (dwa źródła: stare cichnie, nowe wchodzi).
+// Gdy gracz wyjdzie z gry, muzyka staje, żeby nie zużywać baterii.
 // Wrzuć na obiekt w głównym poziomie hierarchii (np. AudioManager albo GameSaver) – obiekt przetrwa
 // przeładowanie sceny przy Restart / Menu Główne, więc muzyka się nie urywa.
 public class MusicManager : MonoBehaviour
@@ -59,6 +60,7 @@ public class MusicManager : MonoBehaviour
     private int active = -1;                               // źródło, które ma być słychać (-1 = cisza)
     private MusicType? current;                            // null = cisza
     private float pauseLevel = 1f;
+    private bool away;                                     // gracz wyszedł z gry, muzyka stoi
     private float settingsVolume = 1f;
 
     private PlayerLife player;
@@ -144,6 +146,11 @@ public class MusicManager : MonoBehaviour
 
     private void Update()
     {
+        // Telefon odbiera grze fokus od razu, gdy gracz z niej wychodzi albo coś ją zasłoni.
+        // W edytorze tego nie sprawdzamy, bo tam wystarczy kliknąć poza oknem Game
+        SetAway(!Application.isFocused && !Application.isEditor);
+        if (away) return;
+
         bool dead = player != null && player.IsDead;
         if (dead && !wasDead) diedAt = Time.unscaledTime;
         wasDead = dead;
@@ -169,6 +176,26 @@ public class MusicManager : MonoBehaviour
             // wyciszone do końca – zatrzymujemy, żeby nie grało na próżno
             if (fades[i] <= 0f && i != active && sources[i].isPlaying)
                 sources[i].Stop();
+        }
+    }
+
+    // Gra znika z ekranu i Unity zaraz zatrzyma skrypty, więc Update może już nie zdążyć
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SetAway(true);
+    }
+
+    // Po powrocie muzyka rusza od tego samego miejsca
+    private void SetAway(bool value)
+    {
+        if (away == value) return;
+        away = value;
+        pauseLevel = 0f; // wraca płynnie, od ciszy
+
+        foreach (AudioSource source in sources)
+        {
+            if (away) source.Pause();
+            else source.UnPause();
         }
     }
 
