@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Przyśpieszenie: szybciej, nieśmiertelność i bez grawitacji (gracz nie spada między budynkami).
-// Wrzuć na gracza (obok PowerUpManager).
+// Komponent gracza.
 public class SpeedBoostPowerUp : MonoBehaviour
 {
     [SerializeField] private float speedMultiplier = 1.8f;

@@ -31,7 +31,7 @@ public class SegmentObstacleSpawner : MonoBehaviour
     public Transform startAnchor;     // Pusty obiekt na początku (X:0, Y:0, Z:0 lokalnie)
     public float segmentLength = 50f; // Długość platformy w osi Z
     public float laneWidth = 10f;     // Odstęp między torami
-    public bool[] LaneEnabled = new bool[3] { true, true, true };  // Czy lewy tor jest aktywny
+    public bool[] LaneEnabled = new bool[3] { true, true, true };  // Które tory są aktywne: lewy, środkowy, prawy
 
 
     [Header("Ustawienia Spawnu")]
@@ -55,7 +55,7 @@ public class SegmentObstacleSpawner : MonoBehaviour
         GenerateObstacles();
     }
 
-    // Oddaje to, co zostało z poprzedniego użycia (np. gdy segment schował limit w PlatformManager)
+    // Oddaje do poola to, co zostało z poprzedniego użycia segmentu
     private void ReturnLeftovers()
     {
         for (int i = 0; i < spawnedObjects.Count; i++)
@@ -226,8 +226,7 @@ public class SegmentObstacleSpawner : MonoBehaviour
 
         if (prefabToSpawn != null)
         {
-            // Tworzymy przeszkodę i od razu podpinamy ją pod ten segment (transform)
-            // Jak usuniesz segment, przeszkody znikną razem z nim.
+            // Przeszkoda jest dzieckiem segmentu, więc znika razem z nim
             spawnedObjects.Add(SingleObjectPool.Instance.Get(prefabToSpawn, position, Quaternion.identity, transform));
         }
     }

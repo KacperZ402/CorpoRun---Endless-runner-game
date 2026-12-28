@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Widoczne w grze linie torów (paski na podłodze). Wrzuć na segment obok SegmentObstacleSpawner –
-// bierze z niego długość segmentu, szerokość torów i startAnchor, więc linie zgadzają się z przeszkodami.
+// Widoczne w grze linie torów (paski na podłodze). Długość segmentu, szerokość torów i startAnchor
+// bierze z SegmentObstacleSpawner, więc linie zgadzają się z przeszkodami.
 [RequireComponent(typeof(SegmentObstacleSpawner))]
 public class LaneMarkers : MonoBehaviour
 {

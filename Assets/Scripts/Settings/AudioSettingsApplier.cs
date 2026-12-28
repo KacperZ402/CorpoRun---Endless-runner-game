@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Audio;
 
 // Ustawia głośność muzyki i efektów w AudioMixerze.
-// Wrzuć na obiekt, który żyje przez całą grę (np. obiekt z GameSaver).
+// Siedzi na obiekcie, który żyje przez całą grę.
 public class AudioSettingsApplier : MonoBehaviour
 {
     [SerializeField] private AudioMixer mixer;

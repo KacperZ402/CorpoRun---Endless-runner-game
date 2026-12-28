@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class endPlaftormTrigger : MonoBehaviour
 {
+    public const float BuildingGap = 120f; // przerwa między końcem podłogi a ścianą następnego budynku
+
     public GameObject startPlatformPrefab;
     [SerializeField] private int floorSpawnersPerStep = 1;
 
@@ -37,7 +39,7 @@ public class endPlaftormTrigger : MonoBehaviour
             return;
         }
 
-        Vector3 spawnPosition = spawnPoint.position + new Vector3(0f, 0f, 120f);
+        Vector3 spawnPosition = spawnPoint.position + new Vector3(0f, 0f, BuildingGap);
 
         GameObject platform = Instantiate(startPlatformPrefab, spawnPosition, Quaternion.identity);
 

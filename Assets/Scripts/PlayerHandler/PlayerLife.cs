@@ -1,13 +1,13 @@
 using UnityEngine;
 
 // Śmierć (wykrywanie po spadku prędkości + ragdoll) i wskrzeszanie gracza.
-// Wrzuć na ten sam obiekt co PlayerMovement.
-[DefaultExecutionOrder(-10)] // wykrywanie śmierci przed ruchem w każdym kroku fizyki – tak jak było
+// Komponent gracza, na tym samym obiekcie co PlayerMovement.
+[DefaultExecutionOrder(-10)] // wykrywanie śmierci przed ruchem w każdym kroku fizyki
 [RequireComponent(typeof(PlayerMovement), typeof(PlayerInvincibility))]
 public class PlayerLife : MonoBehaviour
 {
     [Header("Detekcja Śmierci przez Uderzenie")]
-    [SerializeField] private float minExpectedSpeedRatio = 0.01f; // Poniżej 50% normy -> śmierć
+    [SerializeField] private float minExpectedSpeedRatio = 0.01f; // Poniżej tej części normalnej prędkości gracz ginie (0.01 = 1%)
 
     [Header("System Śmierci")]
     [SerializeField] private Collider mainCollider;
@@ -42,13 +42,22 @@ public class PlayerLife : MonoBehaviour
         if (ragdollRoot != null) ragdollBones = ragdollRoot.GetComponentsInChildren<Rigidbody>(true);
     }
 
+    // Czy w ostatnim kroku fizyki coś zatrzymało gracza. Od tego się ginie, chyba że zadziała tarcza (ShieldPowerUp)
+    public bool IsStopped
+    {
+        get
+        {
+            float actualSpeedZ = (mainRb.position.z - lastZPosition) / Time.fixedDeltaTime;
+            //Debug.Log("Speed: " + actualSpeedZ + "Treshold: " + (movement.moveSpeedZ * minExpectedSpeedRatio));
+            return actualSpeedZ < movement.moveSpeedZ * minExpectedSpeedRatio && lastZPosition != 0f;
+        }
+    }
+
     private void FixedUpdate()
     {
         if (IsDead) return;
 
-        float actualSpeedZ = (mainRb.position.z - lastZPosition) / Time.fixedDeltaTime;
-        //Debug.Log("Speed: " + actualSpeedZ + "Treshold: " + (movement.moveSpeedZ * minExpectedSpeedRatio));
-        if (!invincibility.IsActive && actualSpeedZ < movement.moveSpeedZ * minExpectedSpeedRatio && lastZPosition != 0f)
+        if (!invincibility.IsActive && IsStopped)
         {
             Die();
             return;
@@ -91,7 +100,7 @@ public class PlayerLife : MonoBehaviour
         }
 
         if (GameHUD.Instance != null)
-            GameHUD.Instance.SaveRunOnDeath();
+            GameHUD.Instance.SaveRun();
 
         if (navigationMenu != null)
             navigationMenu.TriggerGameOver();

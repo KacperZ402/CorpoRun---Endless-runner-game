@@ -6,7 +6,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ruch")]
     public float moveSpeedZ = 50f;
     [SerializeField] private float maxMoveSpeedZ = 100f;
-    [SerializeField] private float speedStepDistanceZ = 1000f; // 200 pkt * 5
+    [SerializeField] private float speedStepDistanceZ = 1000f; // Co ile jednostek w osi Z gracz przyspiesza
     [SerializeField] private float speedIncreasePerStep = 5.0f;
     public float laneDistance = 3f;
     public float laneChangeSmoothTime = 0.08f;
@@ -38,8 +38,25 @@ public class PlayerMovement : MonoBehaviour
     public float floatyFallMultiplier = 1.5f; // Powolne opadanie
     public bool isBetweenBuildings { get; private set; }
 
+    [Header("Minigra przed skokiem na następny budynek")]
+    [Tooltip("Pasek z zielonym polem, który pokazuje się po wejściu w GlassTrigger na końcu budynku. Puste = bez minigry, gracz skacze sam.")]
+    [SerializeField] private JumpMiniGame jumpMiniGamePrefab;
+    [Tooltip("Jak wysoko wznosi się pewny skok, czyli ten po trafieniu w zielone pole")]
+    [SerializeField] private float sureJumpHeight = 22f;
+
+    private const float SureJumpTakeOff = 4f; // ile jednostek przed końcem podłogi gracz się wybija
+    private const float SureJumpLanding = 8f; // ile jednostek za ścianą następnego budynku ląduje
+    private const float ExitPillarsDepth = 6f; // słupki między szybami stoją tyle jednostek przed końcem podłogi
+
+    private JumpMiniGame jumpMiniGame;
+    private float edgeZ;         // koniec podłogi budynku, z którego gracz skacze
+    private bool isSureJump;     // gracz trafił w zielone pole: gra sama wybije go z krawędzi i doprowadzi na następny budynek
+    private bool isSureJumpInAir;
+    private Vector3 sureJumpStart;
+    private Vector3 sureJumpEnd;
+
     [Header("Detekcja Podłoża")]
-    [SerializeField] private Transform groundCheck; // Tu podepniesz ten swój punkcik pod graczem
+    [SerializeField] private Transform groundCheck; // Punkt pod stopami gracza
     [SerializeField] private float groundDistance = 0.2f;
     [SerializeField] private float jumpBufferTime = 0.35f;
 
@@ -81,7 +98,7 @@ public class PlayerMovement : MonoBehaviour
     public string jumpTriggerName = "Jump";
     public string slideTriggerName = "Slide";
     public string isGroundedBoolName = "IsGrounded";
-    public string jumpStateTag = "Jump"; // Ustaw tag "Jump" na stanie animacji skoku
+    public string jumpStateTag = "Jump"; // Tag stanu animacji skoku w Animatorze
     public string isFallingBoolName = "IsFalling";
     public string jumpLockBoolName = "JumpLock";
     public string HeadCoverBoolName = "HeadCover";
@@ -120,12 +137,16 @@ public class PlayerMovement : MonoBehaviour
     private float nextX;
     private Transform currentPlatform; // platforma, której punkt odrodzenia jest już zapisany
 
-    private bool CanControl => isActiveAndEnabled && !PauseAndNavigationMenu.IsGamePaused;
+    // Trwa minigra: dotknięcia zatrzymują wskaźnik, a nie sterują postacią
+    public bool IsInputTaken => jumpMiniGame != null && jumpMiniGame.TakesInput;
+
+    private bool CanControl => isActiveAndEnabled && !PauseAndNavigationMenu.IsGamePaused && !IsInputTaken;
+    private bool CanJumpOrSlide => CanControl && !isBoosting && !isHovering && !isSureJump;
 
     public void MoveLeft() { if (CanControl) RequestLaneChange(-1); }
     public void MoveRight() { if (CanControl) RequestLaneChange(1); }
-    public void Jump() { if (CanControl && !isBoosting && !isHovering) jumpBufferCounter = jumpBufferTime; }
-    public void Slide() { if (CanControl && !isBoosting && !isHovering) slideRequested = true; }
+    public void Jump() { if (CanJumpOrSlide) jumpBufferCounter = jumpBufferTime; }
+    public void Slide() { if (CanJumpOrSlide) slideRequested = true; }
 
     private void Awake()
     {
@@ -168,6 +189,7 @@ public class PlayerMovement : MonoBehaviour
         UpdateAnimatorGroundedState();
         startMoveSpeedZ = moveSpeedZ;
         nextSpeedMilestoneZ = transform.position.z + speedStepDistanceZ;
+        CreateJumpMiniGame();
 
         if (useAnimator && animator != null)
         {
@@ -182,13 +204,11 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) MoveLeft();
         if (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Jump();
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Slide();
-
-        //Wyciete z FIXedUpdate
     }
 
     private void FixedUpdate()
     {
-        // 1. Zbijanie bufora skoku
+        // Zbijanie bufora skoku
         if (jumpBufferCounter > 0)
         {
             jumpBufferCounter -= Time.fixedDeltaTime;
@@ -198,7 +218,7 @@ public class PlayerMovement : MonoBehaviour
         UpdateSpeedByDistance();
         //Debug.Log(moveSpeedZ);
 
-        // 3.detekcja podłoża na podstawie punkcika pod graczem
+        // Detekcja podłoża: kula w punkcie pod stopami gracza
         isGrounded = false;
             int hitCount = Physics.OverlapSphereNonAlloc(groundCheck.position, groundDistance, groundColliders);
             for (int i = 0; i < hitCount; i++)
@@ -235,7 +255,7 @@ public class PlayerMovement : MonoBehaviour
 
         Vector3 velocity = rb.linearVelocity;
 
-        // 4. Zmiana toru
+        // Zmiana toru
         targetX = LaneToWorldX(currentLane);
         nextX = Mathf.SmoothDamp(rb.position.x, targetX, ref laneVelocity, laneChangeSmoothTime, laneChangeMaxSpeed, Time.fixedDeltaTime);
         velocity.x = (nextX - rb.position.x) / Time.fixedDeltaTime;
@@ -260,25 +280,22 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        // 5. skok (na podstawie bufora)
-        if (jumpBufferCounter > 0f && jumpAvailable)
+        // Pewny skok po trafieniu w minigrze
+        if (isSureJump && FollowSureJump(ref velocity))
         {
-            EndSlide(); // Przerywamy wślizg jeśli był aktywny
-
-            velocity.y = 0f; // Zerujemy pęd przed wybiciem w powietrzu
-            velocity.y = jumpForce;
-
-            jumpBufferCounter = 0f; // Zużyto bufor
-            jumpAvailable = false;  // Zużyto prawo do skoku
-            isGrounded = false;
-            jumpAnimationLock = true;
-            AudioManager.Play(SoundType.Jump);
-
-            if (useAnimator && animator != null)
-                animator.SetTrigger(jumpTriggerHash);
+            rb.linearVelocity = velocity;
+            UpdateAnimatorGroundedState();
+            return;
         }
 
-        // 6. WŚLIZG
+        // Skok (na podstawie bufora)
+        if (jumpBufferCounter > 0f && jumpAvailable)
+        {
+            velocity.y = jumpForce;
+            TakeOff();
+        }
+
+        // Wślizg
         if (slideRequested)
         {
             StartSlide();
@@ -289,7 +306,7 @@ public class PlayerMovement : MonoBehaviour
         // Aktualizujemy prędkość zanim nałożymy modyfikatory grawitacji i wślizgu
         rb.linearVelocity = velocity;
 
-        // 7. Modyfikatory Grawitacji
+        // Modyfikatory grawitacji
         if (rb.linearVelocity.y <= 0f)
         {
             // Spadanie 
@@ -297,11 +314,11 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            // WZNOSZENIE (wciśnięta spacja) - to jest ten Twój szybki skok
+            // Wznoszenie
             rb.linearVelocity += (riseMultiplier - 1f) * Physics.gravity.y * Time.fixedDeltaTime * Vector3.up;
         }
 
-        // 8. OBSŁUGA CZASU WŚLIZGU I DOCISK DO ZIEMI
+        // Czas trwania wślizgu
         if (isSliding)
         {
             currentSlideTimer -= Time.fixedDeltaTime;
@@ -328,6 +345,94 @@ public class PlayerMovement : MonoBehaviour
         visualRoot.localRotation = Quaternion.Euler(0f, currentTurnYaw, 0f) * visualBaseRotation;
     }
 
+    // Wybicie: wspólne dla zwykłego i pewnego skoku
+    private void TakeOff()
+    {
+        EndSlide(); // Przerywamy wślizg jeśli był aktywny
+
+        jumpBufferCounter = 0f; // Zużyto bufor
+        jumpAvailable = false;  // Zużyto prawo do skoku
+        isGrounded = false;
+        jumpAnimationLock = true;
+        AudioManager.Play(SoundType.Jump);
+
+        if (useAnimator && animator != null)
+            animator.SetTrigger(jumpTriggerHash);
+    }
+
+    private void CreateJumpMiniGame()
+    {
+        PauseAndNavigationMenu menu = FindAnyObjectByType<PauseAndNavigationMenu>(FindObjectsInactive.Include);
+        if (jumpMiniGamePrefab == null || menu == null || menu.Hud == null) return;
+
+        jumpMiniGame = Instantiate(jumpMiniGamePrefab, menu.Hud);
+        jumpMiniGame.gameObject.SetActive(false);
+    }
+
+    private void StartJumpMiniGame(Transform platform)
+    {
+        Transform endOfFloor = platform.Find("endPoint");
+        if (jumpMiniGame == null || endOfFloor == null) return;
+        if (isBoosting || isHovering) return; // przeleci nad przerwą bez skoku
+
+        edgeZ = endOfFloor.position.z;
+        jumpMiniGame.Begin(this, edgeZ);
+    }
+
+    // Wołane przez JumpMiniGame, gdy gracz trafi w zielone pole
+    public void StartSureJump()
+    {
+        isSureJump = true;
+        isSureJumpInAir = false;
+    }
+
+    private void CancelSureJump()
+    {
+        isSureJump = false;
+        if (jumpMiniGame != null) jumpMiniGame.Cancel();
+    }
+
+    // Prowadzi gracza od krawędzi po łuku na to samo piętro następnego budynku, przy każdej prędkości tak samo.
+    // Zwraca false, gdy rządzi zwykły ruch: przed wybiciem i po dotarciu nad piętro
+    private bool FollowSureJump(ref Vector3 velocity)
+    {
+        if (!isSureJumpInAir)
+        {
+            if (rb.position.z < edgeZ - SureJumpTakeOff) return false;
+
+            isSureJumpInAir = true;
+            sureJumpStart = rb.position;
+            sureJumpEnd = FindLandingPoint();
+            if (jumpAvailable) TakeOff(); // jeśli gracz skoczył wcześniej sam, to po prostu leci dalej
+        }
+
+        float t = Mathf.InverseLerp(sureJumpStart.z, sureJumpEnd.z, rb.position.z + velocity.z * Time.fixedDeltaTime);
+        if (t >= 1f)
+        {
+            isSureJump = false;
+            return false;
+        }
+
+        // im wyżej gracz jest na starcie, tym niższy łuk, żeby nie zahaczył głową o górę okna
+        float arcHeight = Mathf.Max(0f, sureJumpHeight - (sureJumpStart.y - sureJumpEnd.y));
+        float y = Mathf.Lerp(sureJumpStart.y, sureJumpEnd.y, t) + 4f * arcHeight * t * (1f - t);
+
+        // silnik fizyki dołoży jeszcze grawitację, więc od razu ją odejmujemy
+        velocity.y = (y - rb.position.y) / Time.fixedDeltaTime - Physics.gravity.y * Time.fixedDeltaTime;
+        return true;
+    }
+
+    private Vector3 FindLandingPoint()
+    {
+        Vector3 end = new Vector3(0f, sureJumpStart.y, edgeZ + endPlaftormTrigger.BuildingGap + SureJumpLanding);
+
+        // podłoga piętra pod miejscem lądowania
+        if (Physics.Raycast(end + Vector3.up * 10f, Vector3.down, out RaycastHit floor, 30f, hoverGroundMask, QueryTriggerInteraction.Ignore))
+            end.y = floor.point.y + 0.3f;
+
+        return end;
+    }
+
     private void UpdateSpeedByDistance()
     {
         if (isMaxSpeedReached) return;
@@ -337,19 +442,19 @@ public class PlayerMovement : MonoBehaviour
             nextSpeedMilestoneZ += speedStepDistanceZ;
             moveSpeedZ = Mathf.Min(moveSpeedZ + speedIncreasePerStep, maxMoveSpeedZ);
 
-            // 2. Podbijamy bezpośrednio maxSpeed zmiany pasa
+            // Szybsza zmiana pasa
             laneChangeMaxSpeed += laneSpeedIncrease;
 
-            // 3. Podbijamy siłę docisku wślizgu do ziemi
+            // Mocniejszy docisk do ziemi przy wślizgu
             slideDownVelocity += slideDownIncrease;
 
-            // Aktualizujemy animację TYLKO raz na 200 punktów!
+            // Tempo animacji biegu zmienia się tylko razem z prędkością
             if (useAnimator && animator != null)
             {
                 // Obliczamy na jakim procencie między startową a maksymalną prędkością jesteśmy (0.0 -> 1.0)
                 float t = (moveSpeedZ - startMoveSpeedZ) / (maxMoveSpeedZ - startMoveSpeedZ);
 
-                // Płynnie skalujemy mnożnik nóg od 1.0 do np. 1.35
+                // Mnożnik animacji nóg rośnie od 1.0 do maxRunAnimMultiplier
 
                 float newAnimMult = Mathf.Lerp(1f, maxRunAnimMultiplier, t);
                 animator.SetFloat(runSpeedMultHash, newAnimMult);
@@ -404,8 +509,18 @@ public class PlayerMovement : MonoBehaviour
         int targetLane = Mathf.Clamp(currentLane + direction, 0, 2);
         if (targetLane == currentLane)
             return;
+        if (isSureJump && !HasTimeToChangeLane())
+            return;
 
         currentLane = targetLane;
+    }
+
+    // W pewnym skoku nie zmieniamy toru tuż przed ścianą, bo gracz trafiłby w słupek między szybami
+    private bool HasTimeToChangeLane()
+    {
+        float pillarsZ = isSureJumpInAir ? edgeZ + endPlaftormTrigger.BuildingGap : edgeZ - ExitPillarsDepth;
+        float seconds = laneDistance / laneChangeMaxSpeed + 3f * laneChangeSmoothTime;
+        return rb.position.z + moveSpeedZ * seconds < pillarsZ - capsuleCollider.radius;
     }
 
 
@@ -474,10 +589,10 @@ public class PlayerMovement : MonoBehaviour
         followCameraY = false;
         lockedFloorY = transform.position.y;
 
+        CancelSureJump();
         ResetBoostState();
     }
 
-    // Wołane przez SpeedBoostPowerUp
     // Wołane przez SpeedBoostPowerUp
     public void StartBoost(float multiplier)
     {
@@ -494,6 +609,7 @@ public class PlayerMovement : MonoBehaviour
 
         isHovering = false;
         isBoosting = true;
+        CancelSureJump(); // boost sam przeniesie gracza nad przerwą
 
         EndSlide();
         jumpBufferCounter = 0f;
@@ -546,6 +662,7 @@ public class PlayerMovement : MonoBehaviour
             {
                 riseMultiplier = floatyRiseMultiplier;
                 fallMultiplier = floatyFallMultiplier;
+                StartJumpMiniGame(other.transform.parent);
             }
             else
             {

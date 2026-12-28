@@ -71,7 +71,7 @@ public class MenuCameraTransition : MonoBehaviour
     }
 
 
-    // ---> TĘ METODĘ PODPINASZ POD PRZYCISK "PLAY" <---
+    // Przycisk Play: chowa menu, włącza gracza i przesuwa kamerę za niego
     public void StartGame()
     {
         if (mainMenuPanel != null)

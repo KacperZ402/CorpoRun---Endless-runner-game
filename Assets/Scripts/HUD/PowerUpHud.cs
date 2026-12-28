@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Pokazuje ikonki aktywnych power-upów z licznikiem czasu.
-// Wrzuć na kontener, w którym siedzą sloty (kontener musi być zawsze aktywny).
+// Siedzi na kontenerze ze slotami, który musi być zawsze aktywny.
 public class PowerUpHUD : MonoBehaviour
 {
     [SerializeField] private PowerUpManager powerUps;

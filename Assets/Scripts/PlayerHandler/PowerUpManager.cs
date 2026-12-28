@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum PowerUpType { Magnet, CoinMultiplier, Shield, SpeedBoost}
 
-// Trzyma aktywne power-upy i ich czasy. Wrzuć na gracza.
+// Trzyma aktywne power-upy i ich czasy. Komponent gracza.
 public class PowerUpManager : MonoBehaviour
 {
     public event System.Action<PowerUpType, float> OnPowerUpStarted; // typ, czas trwania

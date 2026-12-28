@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Wspólna baza spawnerów propów:
-// - propy spawnują się raz, przy pierwszym włączeniu (segment z poola wraca z tym samym układem),
+// - propy spawnują się raz, przy włączeniu. Spawner, który wrócił z poola pusty (np. na biurku), stawia nowe,
 // - plan liczony od razu na głównym wątku,
 // - spawn rozłożony na klatki przez globalny budżet z SpawnWorkQueue,
 // - propy lądują w kontenerze "SpawnedProps".
@@ -46,12 +46,16 @@ public abstract class PropSpawnerBase : MonoBehaviour
 
     protected virtual void OnEnable()
     {
-        if (!AutoSpawnOnEnable || hasSpawned) return;
+        if (!AutoSpawnOnEnable) return;
+
+        // propy z poprzedniego użycia wróciły do poola osobno
+        if (container == null || container.childCount == 0) hasSpawned = false;
+        if (hasSpawned) return;
 
         SpawnWorkQueue.Enqueue(this, Spawn);
     }
 
-    // Spawnuje propy tylko raz – przy kolejnych użyciach obiekt zostaje z tym samym układem
+    // Spawnuje propy tylko raz na jedno użycie obiektu
     public void Spawn()
     {
         if (hasSpawned) return;
@@ -84,11 +88,7 @@ public abstract class PropSpawnerBase : MonoBehaviour
             SpawnRequest r = plan[i];
             if (r.prefab == null) continue;
 
-            GameObject obj = SingleObjectPool.Instance.Get(r.prefab, r.position, r.rotation, Container);
-
-            // skala jak przy świeżym Instantiate – obiekt z poola mógł mieć inną po poprzednim rodzicu
-            if (obj != null)
-                obj.transform.localScale = r.prefab.transform.localScale;
+            SingleObjectPool.Instance.Get(r.prefab, r.position, r.rotation, Container);
         }
 
         plan.Clear(); // plan nie jest już potrzebny

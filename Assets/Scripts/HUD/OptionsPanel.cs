@@ -192,7 +192,7 @@ namespace CorpoRun.UI
                 privacyButton.SetActive(AdManager.Instance != null && AdManager.Instance.PrivacyOptionsRequired);
         }
 
-        // Podepnij w OnClick przycisku „Privacy settings”
+        // Przycisk „Privacy settings”: otwiera formularz zgody Google
         public void OnPrivacyClicked()
         {
             if (AdManager.Instance != null)

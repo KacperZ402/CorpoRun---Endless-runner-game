@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Magnes: dopóki power-up jest aktywny, przyciąga monety ze wszystkich trzech torów przed graczem.
-// Wrzuć na gracza (obok PowerUpManager).
+// Komponent gracza.
 public class CoinMagnet : MonoBehaviour
 {
     [SerializeField] private float rangeAhead = 15f;   // jak daleko przed graczem łapie

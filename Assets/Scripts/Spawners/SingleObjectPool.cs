@@ -71,6 +71,7 @@ public class SingleObjectPool : MonoBehaviour
 
             obj.transform.SetPositionAndRotation(position, rotation);
             obj.transform.SetParent(parent, true); // null = korzeñ sceny
+            obj.transform.localScale = prefab.transform.localScale; // jak po Instantiate – poprzedni rodzic móg³ mieæ inn¹ skalê
             obj.SetActive(true);
             return obj;
         }

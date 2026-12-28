@@ -16,8 +16,8 @@ public enum SoundType
 }
 
 // Odtwarza wszystkie efekty dźwiękowe z pozycji gracza – źródła dźwięku co klatkę idą za graczem.
-// Wrzuć na zawsze aktywny obiekt, np. ten z GameSaver (żyje przez restarty, więc dźwięk kliknięcia
-// "Restart" nie urwie się w pół). NIE na gracza – gracz jest wyłączony w menu, a wtedy nic by nie grało.
+// Siedzi na obiekcie, który przetrwa przeładowanie sceny, więc dźwięk kliknięcia "Restart" nie urywa się w pół.
+// Nie na graczu, bo gracz jest wyłączony w menu i nic by tam nie grało.
 // Wywołanie z dowolnego skryptu: AudioManager.Play(SoundType.Jump);
 public class AudioManager : MonoBehaviour
 {

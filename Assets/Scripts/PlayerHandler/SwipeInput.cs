@@ -123,7 +123,7 @@ public class SwipeInput : MonoBehaviour
     {
         trackedId = id;
         startPos = position;
-        swipeConsumed = false;
+        swipeConsumed = player.IsInputTaken; // dotknięcie z minigry nie może się potem zamienić w swipe'a
     }
 
     private void Track(Vector2 position)

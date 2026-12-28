@@ -19,8 +19,9 @@ public class GameHUD : MonoBehaviour
     [SerializeField] private Image newBest;
 
     private int sessionCoins = 0;
-    private int coinsAlreadySaved = 0; // chroni przed podwójnym dodaniem monet po Revive()
-    private bool runCounted = false;   // żeby Revive nie liczył biegu dwa razy
+    private int coinsAlreadySaved = 0; // chroni przed podwójnym dodaniem monet, gdy bieg zapisuje się kilka razy
+    private bool runCounted = false;   // żeby kolejny zapis nie liczył biegu drugi raz
+    private bool recordBroken = false; // ten bieg pobił rekord – pamiętane, bo kolejny zapis porównuje już z nowym rekordem
     private int currentDistanceMeters = 0;
     private int highScoreMeters = 0;
 
@@ -127,34 +128,26 @@ public class GameHUD : MonoBehaviour
             coinsText.SetText("{0}", sessionCoins);
     }
 
-    // Wywołaj tę metodę w TriggerDeath() w PlayerMovement
-    // Zapisuje rekord + monety z biegu. Bezpieczne przy wielokrotnym wywołaniu (Revive).
-    // Zwraca true, jeśli padł nowy rekord (np. do napisu "NEW BEST!" na Game Over).
-    public bool SaveRunOnDeath()
+    // Zapisuje rekord + monety z biegu: przy śmierci (PlayerLife), a także przy Restart, Main Menu
+    // i wyjściu z aplikacji (PauseAndNavigationMenu). W jednym biegu można to wołać wiele razy.
+    public void SaveRun()
     {
-        if (GameSaver.Instance == null) return false;
-
-        if (GameHUD.Instance == null) return false;
+        if (GameSaver.Instance == null) return;
 
         int coinsToAdd = sessionCoins - coinsAlreadySaved;
         coinsAlreadySaved = sessionCoins;
 
-        bool firstDeath = !runCounted;
+        bool countRun = !runCounted;
         runCounted = true;
 
-        if (GetCurrentDistance() > GameSaver.Instance.Data.highScore)
-        {
-            newBest.enabled = true;
-        }
-        else
-        {
-            newBest.enabled = false;
-        }
+        if (GameSaver.Instance.SubmitRun(currentDistanceMeters, coinsToAdd, countRun))
+            recordBroken = true;
 
-        return GameSaver.Instance.SubmitRun(currentDistanceMeters, coinsToAdd, firstDeath);
+        // "NEW BEST" na ekranie śmierci. Drugi warunek: w trakcie biegu z chmury mógł przyjść jeszcze lepszy wynik
+        newBest.enabled = recordBroken && currentDistanceMeters >= GameSaver.Instance.Data.highScore;
     }
 
-    // Opcjonalne gettery, jeśli będziesz potrzebować tych danych na ekranie Game Over
+    // Dane biegu i portfela dla innych elementów UI
     public int GetSessionCoins() => sessionCoins;
     public int GetCurrentDistance() => currentDistanceMeters;
     public int GetTotalCoins() => GameSaver.Instance != null ? GameSaver.Instance.Data.coins : 0;

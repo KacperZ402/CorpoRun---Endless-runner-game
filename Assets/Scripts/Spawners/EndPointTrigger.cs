@@ -11,6 +11,7 @@ public class EndPointTrigger : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (triggered || !other.CompareTag("Player")) return;
+        triggered = true; // już teraz, bo zanim kolejka wykona zadanie, mogą tu wpaść kolejne kości ragdolla
         SpawnWorkQueue.Enqueue(this, ExecuteTrigger);
     }
     public void TriggerManually()

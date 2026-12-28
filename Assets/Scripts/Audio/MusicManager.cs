@@ -14,8 +14,8 @@ public enum MusicType
 // Sama sprawdza stan gry co klatkę, więc inne skrypty nic nie muszą wywoływać.
 // Zmiana muzyki = płynne przenikanie (dwa źródła: stare cichnie, nowe wchodzi).
 // Gdy gracz wyjdzie z gry, muzyka staje, żeby nie zużywać baterii.
-// Wrzuć na obiekt w głównym poziomie hierarchii (np. AudioManager albo GameSaver) – obiekt przetrwa
-// przeładowanie sceny przy Restart / Menu Główne, więc muzyka się nie urywa.
+// Obiekt jest w głównym poziomie hierarchii, dzięki czemu przetrwa przeładowanie sceny
+// przy Restart / Menu Główne i muzyka się nie urywa.
 public class MusicManager : MonoBehaviour
 {
     [System.Serializable]

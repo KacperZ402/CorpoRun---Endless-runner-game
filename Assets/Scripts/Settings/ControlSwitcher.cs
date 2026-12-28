@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Przełącza sterowanie: swipe'y albo strzałki na ekranie – zależnie od opcji.
-// Wrzuć na obiekt, który jest zawsze aktywny (np. Canvas HUD-u), NIE na obiekt ze strzałkami.
+// Siedzi na zawsze aktywnym obiekcie, a nie na obiekcie ze strzałkami, bo ten sam wyłącza.
 public class ControlsSwitcher : MonoBehaviour
 {
     [SerializeField] private GameObject arrowsRoot;

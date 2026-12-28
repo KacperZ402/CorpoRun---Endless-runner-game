@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 // Konto Google Play w menu: przycisk logowania (widoczny tylko, gdy gracz nie jest zalogowany)
 // i napis ze stanem (kto zalogowany, czy postęp jest już w chmurze). Oba pola są opcjonalne.
-// Wrzuć na panel w menu (np. Opcje), NIE na sam przycisk – przycisk jest chowany po zalogowaniu.
+// Siedzi na panelu, a nie na samym przycisku, bo przycisk znika po zalogowaniu.
 public class GooglePlayAccountUI : MonoBehaviour
 {
     [SerializeField] private Button signInButton;

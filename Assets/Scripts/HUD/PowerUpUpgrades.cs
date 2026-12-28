@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Balans ulepszeń power-upów: każde ulepszenie dodaje stały czas, a cena rośnie x1.5 za każdym razem.
+// Balans ulepszeń power-upów: każde ulepszenie dodaje stały czas, a cena rośnie za każdym razem priceMultiplier razy.
 // Bez limitu poziomów. Poziomy trzyma zapis (GameSaver).
 [CreateAssetMenu(menuName = "Shop/Power-up Upgrades", fileName = "PowerUpUpgrades")]
 public class PowerUpUpgrades : ScriptableObject

@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
+// Na początku biegu usuwa przeszkody i monety tuż przed graczem, żeby miał chwilę na rozbieg
 public class TrackObstacleCleaner : MonoBehaviour
 {
     [Header("Punkt odniesienia")]
@@ -15,12 +16,17 @@ public class TrackObstacleCleaner : MonoBehaviour
 
     // Stały bufor w pamięci - zero alokacji dla Garbage Collectora
     private readonly Collider[] hitBuffer = new Collider[64];
+
+    // Ściany przy drzwiach są na warstwie przeszkód i mają zostać. Tylko te bliżej gracza niż tyle jednostek też znikają:
+    // gracz rusza w samych drzwiach, więc zmiana toru w pierwszej chwili biegu kończyłaby się na ścianie
+    private const float OpenWallsDistance = 20f;
+
     public void Start()
     {
         RequestClearOnStart();
     }
 
-    // Metoda wywoływana np. w momencie kliknięcia PLAY
+    // Czyści strefę startową chwilę po wczytaniu sceny
     public void RequestClearOnStart()
     {
         StartCoroutine(ClearAfterFramesRoutine());
@@ -69,12 +75,20 @@ public class TrackObstacleCleaner : MonoBehaviour
             QueryTriggerInteraction.Collide
         );
 
+        PlayerMovement player = FindAnyObjectByType<PlayerMovement>(FindObjectsInactive.Include);
+        float openWallsUntilZ = player != null ? player.transform.position.z + OpenWallsDistance : startPos.z;
+
         for (int i = 0; i < hitCount; i++)
         {
-            GameObject hitObj = hitBuffer[i].gameObject;
+            Collider hit = hitBuffer[i];
 
-            // Zwrócenie do puli / wyłączenie przeszkody
-            hitObj.SetActive(false);
+            Component item = hit.GetComponentInParent<BreakableObstacle>();
+            if (item == null) item = hit.GetComponentInParent<PickupItem>();
+
+            if (item != null)
+                item.gameObject.SetActive(false);
+            else if (hit.bounds.min.z < openWallsUntilZ)
+                hit.enabled = false;
         }
     }
 

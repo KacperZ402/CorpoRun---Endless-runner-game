@@ -19,14 +19,14 @@ public class GlassBreaking : MonoBehaviour
             // Dźwięk gra przy graczu (AudioManager), a nie w miejscu szyby
             AudioManager.Play(SoundType.GlassBreak);
 
-            // Podmień szybę na odłamki, przypisując do tego samego rodzica
+            // Szyba zamienia się w odłamki pod tym samym rodzicem
             if (replacementPrefab != null)
             {
                 GameObject shards = Instantiate(
                     replacementPrefab,
                     transform.position,
                     transform.rotation,
-                    transform.parent // <- tutaj przypisujemy do rodzica
+                    transform.parent
                 );
             }
             GameObject.Destroy(gameObject); // Usuń oryginalną szybę

@@ -9,7 +9,7 @@ public class RunnerCamera : MonoBehaviour
     [Header("Płynność w osi Y")]
     [SerializeField] private float ySmoothSpeed = 10f;
 
-    private float yDistance; // Święta odległość w osi Y (kamera <-> stopa gracza)
+    private float yDistance; // Stała odległość w osi Y (kamera <-> stopa gracza)
     private float zDistance; // Stała odległość w osi Z
     private float lockedX;   // Zamrożona oś X
     private float targetY;

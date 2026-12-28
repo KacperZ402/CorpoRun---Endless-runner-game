@@ -26,7 +26,7 @@ public class FloorPropSpawner : PropSpawnerBase
     public List<BoxCollider> spawnBlockers;
 
     public event System.Action<SurfaceType> OnSurfaceChosen;
-    public SurfaceType chosenType { get; private set; } // nazwa bez zmian, gdyby coś z niej korzystało
+    public SurfaceType chosenType { get; private set; }
 
     private struct Footprint
     {
@@ -161,7 +161,7 @@ public class FloorPropSpawner : PropSpawnerBase
         return fp;
     }
 
-    // Stare reguły po nazwie – działają, dopóki prefab nie ma komponentu PropFootprint
+    // Rozmiar propa na siatce, dobierany po nazwie prefaba
     private static Footprint GetFootprintByName(string name)
     {
         Footprint fp = new Footprint
@@ -218,7 +218,7 @@ public class FloorPropSpawner : PropSpawnerBase
         else
             System.Array.Clear(grid, 0, grid.Length);
 
-        // lewy-dolny róg siatki w świecie (skala liczona raz, nie podwójnie)
+        // lewy-dolny róg siatki w świecie (areaSize ma już w sobie skalę)
         gridOrigin = transform.TransformPoint(area.center) - transform.rotation * (areaSize * 0.5f);
 
         // blokery liczone z transformu i od razu wpisane do siatki

@@ -2636,6 +2636,8 @@ MonoBehaviour:
   fallMultiplier: 3
   floatyRiseMultiplier: 2
   floatyFallMultiplier: 2
+  jumpMiniGamePrefab: {fileID: 4196774206153398598, guid: 833d05cb5d76f6044abd0d346d13b716, type: 3}
+  sureJumpHeight: 22
   groundCheck: {fileID: 863873224422755924}
   groundDistance: 0.2
   jumpBufferTime: 0.15

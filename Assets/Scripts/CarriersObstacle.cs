@@ -56,7 +56,7 @@ public class OfficeDuoController : MonoBehaviour
             return;
         }
 
-        // 3. Ruch
+        // Ruch
         Vector3 moveDirection = Vector3.forward * _currentDirection;
         float moveDistance = movementSpeed * Time.deltaTime;
         transform.Translate(moveDirection * moveDistance);

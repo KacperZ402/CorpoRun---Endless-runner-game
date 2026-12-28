@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 // - baner: mały, na środku na dole, widoczny tylko poza biegiem (menu, sklep, opcje, ekran śmierci).
 // Startują dopiero, gdy pozwoli na to formularz zgody Google – wymaga tego RODO. Google pokazuje go tylko tam,
 // gdzie wymaga tego prawo, i sam zapamiętuje odpowiedź gracza. Treść ustawia się w AdMob → Privacy & messaging.
-// App ID gry wpisuje się w menu Assets → Google Mobile Ads → Settings.
-// Wrzuć na obiekt GameSaver – żyje przez całą grę, także przez Restart i Menu Główne.
+// App ID gry jest w ustawieniach pluginu: Assets → Google Mobile Ads → Settings.
+// Siedzi na obiekcie GameSaver, więc żyje przez całą grę, także przez Restart i Menu Główne.
 public class AdManager : MonoBehaviour
 {
     private enum AdState { Empty, Loading, Ready, Showing }
@@ -33,7 +33,7 @@ public class AdManager : MonoBehaviour
     [Tooltip("Po śmierci baner pojawia się dopiero po tylu sekundach – żeby gracz nie kliknął go przypadkiem, gdy jeszcze steruje")]
     [SerializeField] private float bannerDelayAfterDeath = 1f;
 
-    // Jednostki testowe Google – te reklamy można klikać. Za klikanie prawdziwych we własnej grze AdMob może zablokować konto.
+    // Jednostki testowe Google, używane w edytorze i w Development Build
     private const string TestRewardedId = "ca-app-pub-3940256099942544/5224354917";
     private const string TestBannerId = "ca-app-pub-3940256099942544/6300978111";
 

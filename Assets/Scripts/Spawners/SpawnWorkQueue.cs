@@ -34,7 +34,7 @@ public class SpawnWorkQueue : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // To samo API co wcześniej – spawnery nie wymagają zmian
+    // Dodaje zadanie do kolejki. Przepada, jeśli do tego czasu owner zniknie albo zostanie wyłączony
     public static void Enqueue(MonoBehaviour owner, System.Action action)
     {
         if (owner == null || action == null) return;

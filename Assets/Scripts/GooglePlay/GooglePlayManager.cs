@@ -12,7 +12,7 @@ using GooglePlayGames.BasicApi.SavedGame;
 //   a wynik wraca do chmury. Potem każda zmiana zapisu też leci do chmury: najwyżej co syncInterval sekund
 //   i od razu, gdy gra schodzi do tła.
 // - Działa tylko na telefonie z Androidem. W edytorze gracz po prostu zostaje niezalogowany.
-// Wrzuć na obiekt GameSaver – żyje przez całą grę, także przez Restart i Menu Główne.
+// Siedzi na obiekcie GameSaver, więc żyje przez całą grę, także przez Restart i Menu Główne.
 public class GooglePlayManager : MonoBehaviour
 {
     public enum CloudState { NotSynced, Syncing, Synced, Failed }
@@ -90,7 +90,9 @@ public class GooglePlayManager : MonoBehaviour
 
     private void Update()
     {
-        if (IsSignedIn && HasUnsentChanges && Time.unscaledTime >= nextSyncTime)
+        // po błędzie ponawiamy też bez własnych zmian, bo w chmurze może czekać postęp z innego telefonu
+        bool needsSync = HasUnsentChanges || Cloud == CloudState.Failed;
+        if (IsSignedIn && needsSync && Time.unscaledTime >= nextSyncTime)
             Sync();
     }
 
@@ -102,7 +104,7 @@ public class GooglePlayManager : MonoBehaviour
             Sync();
     }
 
-    // Pod przycisk "Zaloguj przez Google Play" – gdy automatyczne logowanie przy starcie się nie udało
+    // Logowanie z przycisku – gdy automatyczne logowanie przy starcie się nie udało
     public void SignIn()
     {
         if (IsSignedIn || IsSigningIn) return;

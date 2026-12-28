@@ -193,7 +193,7 @@ public class WallPropSpawner : PropSpawnerBase
         }
     }
 
-    // Środek komórki w świecie (skala liczona raz, nie podwójnie)
+    // Środek komórki w świecie (areaSize ma już w sobie skalę)
     private Vector3 CellToWorld(Vector3 areaSize, Vector2Int cell)
     {
         float x = -areaSize.x * 0.5f + (cell.x + 0.5f) * cellWidth;

@@ -1,8 +1,7 @@
 using UnityEngine;
 using TMPro;
 
-// Wyświetla łączną liczbę monet z zapisu (portfel gracza).
-// Podepnij na obiekt z TextMeshPro w menu głównym albo na dowolny obiekt i przypisz tekst w Inspectorze.
+// Wyświetla monety z portfela i z bieżącego biegu, rekord oraz wynik biegu. Puste pola są pomijane.
 public class MainMenuCoins : MonoBehaviour
 {
     [SerializeField] private TMP_Text coinsText;

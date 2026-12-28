@@ -44,6 +44,9 @@ public class PauseAndNavigationMenu : MonoBehaviour
     [Tooltip("Podepnij tu np. metodę RevivePlayer() ze skryptu gracza oraz ClearZoneAhead z TrackObstacleCleaner")]
     public UnityEvent onPlayerRevived;
 
+    // Panel widoczny w biegu i podczas odliczania, a schowany w menu, w pauzie i po śmierci
+    public Transform Hud => gameplayHudPanel != null ? gameplayHudPanel.transform : null;
+
     private GameObject currentActiveSubPanel;
 
     // Nowy bieg = scena wczytana od nowa, więc te liczniki same wracają do początku
@@ -121,8 +124,8 @@ public class PauseAndNavigationMenu : MonoBehaviour
         }
     }
 
-    // ---> GRACZ WYCHODZI Z APLIKACJI <---
-    // Po powrocie czeka na niego menu pauzy. Telefon zgłasza wyjście na dwa sposoby:
+    // Gracz wychodzi z aplikacji: po powrocie czeka na niego menu pauzy.
+    // Telefon zgłasza wyjście na dwa sposoby:
 
     // 1. Coś zasłoniło grę, ale ona jeszcze działa: pasek powiadomień, lista aplikacji, pierwsza chwila po naciśnięciu Home.
     // W edytorze to pomijamy, bo tam wystarczy kliknąć poza oknem Game, np. w Inspectorze
@@ -138,13 +141,24 @@ public class PauseAndNavigationMenu : MonoBehaviour
     }
 
     // W menu i na ekranie śmierci (także pod reklamą) nie ma czego zatrzymywać
+    private bool RunInProgress => playerLife != null && playerLife.isActiveAndEnabled && !playerLife.IsDead;
+
     private void PauseRun()
     {
-        if (playerLife != null && playerLife.isActiveAndEnabled && !playerLife.IsDead)
-            PauseGame();
+        if (!RunInProgress) return;
+
+        PauseGame();
+        SaveRun(); // telefon może zamknąć grę w tle bez ostrzeżenia
     }
 
-    // ---> WYWOŁYWANE PRZY ŚMIERCI GRACZA <---
+    // Monety i rekord z biegu, który gracz przerywa. Po śmierci wynik jest już zapisany (PlayerLife)
+    private void SaveRun()
+    {
+        if (RunInProgress && GameHUD.Instance != null)
+            GameHUD.Instance.SaveRun();
+    }
+
+    // Wołane przez PlayerLife przy śmierci: chowa HUD i pokazuje ekran śmierci
     public void TriggerGameOver()
     {
         IsGamePaused = false;
@@ -189,8 +203,7 @@ public class PauseAndNavigationMenu : MonoBehaviour
             watchAdHint.text = loadingAdText;
     }
 
-    // ---> PODPINASZ POD PRZYCISK "CONTINUE" <---
-    // Jedno kliknięcie = jedna reklama, więc gracz może przerwać w każdej chwili (Restart / Main Menu)
+    // Przycisk Continue. Jedno kliknięcie = jedna reklama, więc gracz może przerwać w każdej chwili (Restart / Main Menu)
     public void OnWatchAdForReviveClicked()
     {
         if (AdManager.Instance != null)
@@ -232,8 +245,7 @@ public class PauseAndNavigationMenu : MonoBehaviour
             playerLife.Revive();
     }
 
-    // ---> ODLICZANIE 3, 2, 1 <---
-    // Do końca odliczania gra stoi tak jak w pauzie, ale widać już HUD i tor
+    // Odliczanie 3, 2, 1. Do jego końca gra stoi tak jak w pauzie, ale widać już HUD i tor
     private void StartCountdown()
     {
         if (gameplayHudPanel != null)
@@ -368,18 +380,20 @@ public class PauseAndNavigationMenu : MonoBehaviour
         }
     }
 
-    // ---> PODPINASZ POD PRZYCISK "RESTART" (W Pauzie i w Death Screenie) <---
+    // Przycisk Restart (w pauzie i na ekranie śmierci): nowy bieg od razu, z pominięciem menu
     public void RestartGame()
     {
+        SaveRun();
         Time.timeScale = 1f;
         IsGamePaused = false;
         MenuCameraTransition.IsRestarting = true;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    // ---> PODPINASZ POD PRZYCISK "MAIN MENU" (W Pauzie i w Death Screenie) <---
+    // Przycisk Main Menu (w pauzie i na ekranie śmierci)
     public void LoadMainMenu()
     {
+        SaveRun();
         Time.timeScale = 1f;
         IsGamePaused = false;
         MenuCameraTransition.IsRestarting = false;

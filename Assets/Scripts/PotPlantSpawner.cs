@@ -1,17 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public class PotPlantSpawner : MonoBehaviour
+// Stawia w doniczce losowy kwiatek
+public class PotPlantSpawner : PropSpawnerBase
 {
     [Header("Lista mo¿liwych kwiatków do zrespienia")]
     public List<GameObject> flowerPrefabs;
 
-    void Start()
-    {
-        SpawnFlower();
-    }
-
-    public void SpawnFlower()
+    protected override void BuildPlan(List<SpawnRequest> plan)
     {
         if (flowerPrefabs == null || flowerPrefabs.Count == 0)
         {
@@ -20,9 +16,6 @@ public class PotPlantSpawner : MonoBehaviour
         }
 
         GameObject prefab = flowerPrefabs[Random.Range(0, flowerPrefabs.Count)];
-
-        GameObject flower = SingleObjectPool.Instance.Get(prefab, transform.position, Quaternion.identity, transform);
-        if (flower != null)
-            flower.transform.rotation = Quaternion.identity;
+        plan.Add(new SpawnRequest(prefab, transform.position, Quaternion.identity));
     }
 }

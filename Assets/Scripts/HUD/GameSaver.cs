@@ -7,14 +7,14 @@ using UnityEngine.UI;
 
 // ===================== DANE ZAPISU =====================
 // Wszystko, co ma przetrwać między uruchomieniami gry.
-// Nowe pola możesz dopisywać śmiało – stare zapisy dostaną wartość domyślną.
+// Pole, którego nie ma w starym zapisie, dostaje wartość domyślną.
 
 [Serializable]
 public class SaveData
 {
 
     public int version = GameSaver.CurrentVersion;
-    public long lastSaveTime;            // unix time (sekundy) – przyda się do synchronizacji z chmurą
+    public long lastSaveTime;            // unix time (sekundy) – przy remisie decyduje w Merge, który zapis jest nowszy
 
     // Postęp
     public int highScore;
@@ -35,7 +35,7 @@ public class SaveData
     // Scala dwa zapisy (telefon i chmura Google) tak, żeby postęp nie przepadł.
     // Podstawą jest zapis, który jest dalej w grze (więcej biegów, przy remisie – nowszy): z niego są monety,
     // wybrany skin i ustawienia. Z drugiego dochodzi to, czego nie wolno stracić: rekord, skiny i ulepszenia.
-    // Nowe pola biorą się z podstawy – jeśli coś ma brać większą wartość albo się sumować, dopisz to tutaj.
+    // Wszystkie pozostałe pola też biorą się z podstawy.
     public static SaveData Merge(SaveData a, SaveData b)
     {
         bool bAhead = b.totalRuns != a.totalRuns ? b.totalRuns > a.totalRuns : b.lastSaveTime > a.lastSaveTime;
@@ -62,7 +62,7 @@ public class SaveData
 }
 
 // ===================== MENEDŻER ZAPISU =====================
-// Wrzuć na pusty obiekt "GameSaver" w PIERWSZEJ scenie (np. menu).
+// Wczytuje i zapisuje postęp gracza. Żyje przez całą grę.
 // Obiekt musi być na samej górze hierarchii (nie jako dziecko), inaczej DontDestroyOnLoad nie zadziała.
 public class GameSaver : MonoBehaviour
 {
@@ -74,7 +74,7 @@ public class GameSaver : MonoBehaviour
     // Wywoływane po każdej zmianie danych – np. menu może odświeżyć licznik monet
     public event Action OnDataChanged;
 
-    // ZMIEŃ na własny, długi, losowy ciąg znaków (i nie zmieniaj go po wydaniu gry!)
+    // Klucz podpisu zapisu. Po jego zmianie dotychczasowe zapisy (na dysku i w chmurze) przestają się wczytywać.
     private const string Secret = "fgdflfsdiwpbbhswpxmzap[mlcjei345";
     private const string FileName = "save.json";
     private const string LegacyHighScoreKey = "HighScoreMeters"; // stary klucz z PlayerPrefs
@@ -324,7 +324,7 @@ public class GameSaver : MonoBehaviour
 
 
     // ===================== NARZĘDZIA DO TESTÓW =====================
-    // Prawy klik na komponencie GameSaver w Inspectorze
+    // Dostępne pod prawym klikiem na komponencie GameSaver w Inspectorze
 
     [ContextMenu("Reset zapisu")]
     public void ResetSave()

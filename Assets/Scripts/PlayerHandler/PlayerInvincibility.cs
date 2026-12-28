@@ -2,10 +2,10 @@ using System.Collections;
 using UnityEngine;
 
 // Nieśmiertelność: miganie postaci + wyłączona kolizja z przeszkodami.
-// Używana po Revive, później np. przez powerup tarczy.
+// Używana po Revive, po zużyciu tarczy oraz w trakcie boosta i tuż po nim.
 public class PlayerInvincibility : MonoBehaviour
 {
-    [SerializeField] private Renderer[] playerRenderers; // Wrzuć tu wszystkie meshe postaci
+    [SerializeField] private Renderer[] playerRenderers; // Wszystkie meshe postaci
     [SerializeField] private float blinkInterval = 0.15f; // Szybkość migania (w sekundach)
     [SerializeField] private float fastBlinkInterval = 0.1f;
     [SerializeField, Range(0f, 1f)] private float fastBlinkFrom = 0.7f; // od której części czasu szybsze miganie
@@ -13,11 +13,13 @@ public class PlayerInvincibility : MonoBehaviour
     public bool IsActive { get; private set; }
 
     private Coroutine routine;
+    private Collider body;
     private int playerLayer;
     private int obstacleLayer;
 
     private void Awake()
     {
+        body = GetComponent<Collider>();
         playerLayer = LayerMask.NameToLayer("Player");
         obstacleLayer = LayerMask.NameToLayer("Obstacle");
     }
@@ -36,6 +38,7 @@ public class PlayerInvincibility : MonoBehaviour
         {
             SetVisible(true);
             yield return new WaitForSeconds(duration);
+            while (IsInsideObstacle()) yield return null;
             Finish();
             yield break;
         }
@@ -45,7 +48,7 @@ public class PlayerInvincibility : MonoBehaviour
         bool isVisible = true;
         float fastBlinkThreshold = duration * fastBlinkFrom;
 
-        while (timer < duration)
+        while (timer < duration || IsInsideObstacle())
         {
             if (timer >= nextBlink)
             {
@@ -61,6 +64,14 @@ public class PlayerInvincibility : MonoBehaviour
         }
 
         Finish();
+    }
+
+    // Nieśmiertelność trwa, dopóki gracz nie wyjdzie z przeszkody, przez którą akurat przebiega.
+    // Kolizja włączona w jej środku wypchnęłaby go do tyłu, a PlayerLife uznałby to za śmiertelne uderzenie.
+    private bool IsInsideObstacle()
+    {
+        return Physics.CheckBox(body.bounds.center, body.bounds.extents, Quaternion.identity,
+            1 << obstacleLayer, QueryTriggerInteraction.Ignore);
     }
 
     private void Finish()

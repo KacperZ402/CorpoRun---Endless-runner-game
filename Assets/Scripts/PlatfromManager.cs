@@ -103,11 +103,11 @@ public class PlatformManager : MonoBehaviour
             if (endPoint != null) currentPoint = endPoint;
             else Log($"Initial[{i}] WARNING: brak endPoint w {segment.name}");
 
-            // ogarniamy trigger
+            // w sekwencji początkowej działa tylko trigger ostatniego segmentu
             EndPointTrigger trigger = segment.GetComponentInChildren<EndPointTrigger>();
             if (trigger != null && disableTriggersInInitial && i < initialSegments - 1)
             {
-                trigger.gameObject.SetActive(false); // wyłączamy triggery we wcześniejszych segmentach
+                trigger.gameObject.SetActive(false);
             }
 
         }

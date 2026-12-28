@@ -131,6 +131,14 @@ public abstract class PickupItem : MonoBehaviour
     {
         if (isCollected) return;
 
+        // po śmierci (lecący ragdoll albo moneta w drodze do gracza) nic się nie zbiera, bo bieg jest już zapisany
+        PlayerLife life = collector.GetComponentInParent<PlayerLife>();
+        if (life != null && life.IsDead)
+        {
+            attractTarget = null;
+            return;
+        }
+
         isCollected = true;
         attractTarget = null;
 
@@ -173,8 +181,7 @@ public abstract class PickupItem : MonoBehaviour
 
     protected virtual void CollectAndDispose()
     {
-        // Oddajemy pod prefabem, z którego obiekt powstał (wcześniej szedł tu sam obiekt
-        // i pool nigdy nie używał zebranych monet ponownie)
+        // Wraca do poola pod prefabem, z którego powstał, żeby można go było użyć ponownie
         if (poolableObject != null && poolableObject.prefab != null && SingleObjectPool.Instance != null)
             poolableObject.ReturnToPool();
         else
